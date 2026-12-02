@@ -346,7 +346,11 @@ class SheetsData {
     List<Opportunity>? opportunities,
     List<CoverageRow>? coverage,
     Lookups? lookups,
-  })  : accounts = accounts ?? <Account>[],
+    List<Map<String, dynamic>>? imports,
+    Map<String, int>? exportSeq,
+  })  : imports = imports ?? <Map<String, dynamic>>[],
+        exportSeq = exportSeq ?? <String, int>{},
+        accounts = accounts ?? <Account>[],
         visits = visits ?? <Visit>[],
         opportunities = opportunities ?? <Opportunity>[],
         coverage = coverage ?? <CoverageRow>[],
@@ -357,6 +361,12 @@ class SheetsData {
   final List<Opportunity> opportunities;
   final List<CoverageRow> coverage;
   final Lookups lookups;
+
+  /// One entry per file imported from a rep: rep, file number, checksum, counts and time.
+  final List<Map<String, dynamic>> imports;
+
+  /// The last exchange-file number this device wrote, per rep id.
+  final Map<String, int> exportSeq;
 
   Account? account(String id) {
     for (final a in accounts) {
@@ -373,6 +383,8 @@ class SheetsData {
         'opportunities': [for (final o in opportunities) o.toJson()],
         'coverage': [for (final c in coverage) c.toJson()],
         'lookups': lookups.toJson(),
+        'imports': imports,
+        'exportSeq': exportSeq,
       };
 
   factory SheetsData.fromJson(Map<String, dynamic> j) {
@@ -384,6 +396,8 @@ class SheetsData {
       opportunities: read('opportunities', Opportunity.fromJson),
       coverage: read('coverage', CoverageRow.fromJson),
       lookups: j['lookups'] is Map ? Lookups.fromJson((j['lookups'] as Map).cast<String, dynamic>()) : null,
+      imports: [for (final e in (j['imports'] as List? ?? const [])) (e as Map).cast<String, dynamic>()],
+      exportSeq: {for (final e in ((j['exportSeq'] as Map?) ?? const {}).entries) '${e.key}': (e.value as num).toInt()},
     );
   }
 }

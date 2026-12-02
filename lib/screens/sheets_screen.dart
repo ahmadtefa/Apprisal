@@ -9,6 +9,7 @@ import '../ids.dart';
 import '../models/employee.dart';
 import '../models/sheets.dart';
 import '../ui.dart';
+import 'exchange_dialogs.dart';
 
 /// The rep's three sheets inside the app: the visit plan and daily report, the
 /// coverage list and the sales funnel, with the drop-down lists the manager owns.
@@ -67,6 +68,22 @@ class _SheetsScreenState extends State<SheetsScreen> {
                         items: [for (final e in reps) DropdownMenuItem(value: e.id, child: Text(e.name))],
                         onChanged: (v) => setState(() => _repId = v),
                       ),
+                    ),
+                    const SizedBox(width: T.s3),
+                    PopupMenuButton<String>(
+                      key: const Key('exchange-menu'),
+                      icon: const Icon(Icons.swap_horiz),
+                      tooltip: 'ملف للمدير',
+                      onSelected: (v) {
+                        if (v == 'send') sendExchangeFile(context, store, rep);
+                        if (v == 'backup') sendExchangeFile(context, store, rep, backup: true);
+                        if (v == 'upload') uploadExchangeFile(context, store);
+                      },
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(value: 'send', child: Text('تصدير ملف للمدير (xlsx)')),
+                        PopupMenuItem(value: 'backup', child: Text('نسخة احتياطية كاملة (xlsx)')),
+                        PopupMenuItem(value: 'upload', child: Text('رفع ملف مندوب')),
+                      ],
                     ),
                     const SizedBox(width: T.s3),
                     SizedBox(
