@@ -93,7 +93,7 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(_e.employeeName),
-            Text(_e.quarterLabel, style: Theme.of(context).textTheme.bodySmall),
+            Text(quarterLabelOf(context, _e.quarter, _e.year), style: Theme.of(context).textTheme.bodySmall),
           ],
         ),
         actions: [
