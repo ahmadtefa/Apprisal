@@ -1,7 +1,11 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../data/store.dart';
 import '../design.dart';
+import '../export/files.dart';
 import '../models/template.dart';
 import '../ui.dart';
 
@@ -54,6 +58,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.dispose();
   }
 
+  Future<void> _backup() async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final d = DateTime.now();
+      String two(int v) => v.toString().padLeft(2, '0');
+      final name = 'apprisal_backup_${d.year}-${two(d.month)}-${two(d.day)}.json';
+      final saved = await saveBytes(name, Uint8List.fromList(utf8.encode(widget.store.exportJson())), allowedExtensions: ['json']);
+      if (saved != null) messenger.showSnackBar(const SnackBar(content: Text('تم حفظ النسخة الاحتياطية.')));
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(content: Text('تعذر حفظ النسخة الاحتياطية.')));
+    }
+  }
+
+  Future<void> _restore() async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final bytes = await pickBytes(allowedExtensions: ['json']);
+      if (bytes == null) return;
+      final report = await widget.store.importJson(utf8.decode(bytes));
+      if (!mounted) return;
+      setState(() {});
+      messenger.showSnackBar(SnackBar(content: Text(report.summary)));
+    } on FormatException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message.isEmpty ? 'الملف غير صالح.' : e.message)));
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(content: Text('الملف غير صالح ولم يُستورد منه شيء.')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -61,6 +94,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return ListView(
       padding: const EdgeInsets.only(top: T.s3, bottom: T.s6),
       children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(T.s4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('نسخة احتياطية', style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: T.s3),
+                Wrap(spacing: T.s3, runSpacing: T.s3, children: [
+                  FilledButton.icon(key: const Key('backup'), onPressed: _backup, icon: const Icon(Icons.save_alt), label: const Text('حفظ نسخة احتياطية')),
+                  OutlinedButton.icon(key: const Key('restore'), onPressed: _restore, icon: const Icon(Icons.restore), label: const Text('استرجاع من ملف')),
+                ]),
+              ],
+            ),
+          ),
+        ),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(T.s4),

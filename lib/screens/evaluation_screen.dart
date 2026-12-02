@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../data/store.dart';
 import '../design.dart';
+import '../export/files.dart';
+import '../export/xlsx_export.dart';
+import '../pdf/evaluation_pdf.dart';
 import '../models/evaluation.dart';
 import '../models/settings.dart';
 import '../models/template.dart';
@@ -66,6 +69,19 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
     });
   }
 
+  Future<void> _export(String kind) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final base = 'تقييم_${safeName(_e.employeeName)}_${_e.year}_Q${_e.quarter}';
+      final saved = kind == 'pdf'
+          ? await saveBytes('$base.pdf', await buildEvaluationPdf(_e, widget.store.settings), allowedExtensions: ['pdf'])
+          : await saveBytes('$base.xlsx', buildEvaluationXlsx(_e, widget.store.settings), allowedExtensions: ['xlsx']);
+      if (saved != null) messenger.showSnackBar(const SnackBar(content: Text('تم حفظ الملف.')));
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(content: Text('تعذر تصدير الملف. جرّب مرة ثانية.')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final settings = widget.store.settings;
@@ -79,6 +95,16 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
           ],
         ),
         actions: [
+          PopupMenuButton<String>(
+            key: const Key('export-menu'),
+            icon: const Icon(Icons.ios_share),
+            tooltip: 'تصدير',
+            onSelected: _export,
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'pdf', child: Text('تصدير PDF')),
+              PopupMenuItem(value: 'xlsx', child: Text('تصدير Excel')),
+            ],
+          ),
           if (!_locked)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),

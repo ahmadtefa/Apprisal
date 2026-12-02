@@ -10,7 +10,42 @@ jobs:
         with: { channel: stable, cache: true }
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
-      - run: flutter test --exclude-tags mockups
+      - run: flutter test --exclude-tags mockups,exports
+
+  exports:
+    # Builds a real PDF and real Excel files, then opens them: the PDF is rendered to
+    # PNG and the workbook is read back, so what ships is what was checked.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: flutter pub get
+      - run: flutter test --tags exports
+      - name: Open the produced files
+        if: always()
+        run: |
+          sudo apt-get install -y poppler-utils python3-openpyxl >/dev/null
+          cd build/exports
+          pdftoppm -r 70 -png evaluation.pdf evaluation-pdf
+          pdftoppm -r 70 -png evaluation-draft.pdf draft-pdf
+          pdfinfo evaluation.pdf | head -20
+          python3 - <<'PY'
+          import openpyxl
+          for f in ['evaluation.xlsx','ranking.xlsx']:
+              wb = openpyxl.load_workbook(f)
+              for ws in wb.worksheets:
+                  print(f, ws.title, ws.dimensions, 'rtl=', ws.sheet_view.rightToLeft)
+                  for row in ws.iter_rows(min_row=1, max_row=6):
+                      print([c.value for c in row][:8])
+          PY
+          cat expected.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apprisal-exports
+          path: build/exports/*
+          if-no-files-found: warn
 
   mockups:
     # Renders the interface to PNG through the real widgets, so the look can be
