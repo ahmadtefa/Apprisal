@@ -46,7 +46,7 @@ class _SheetsScreenState extends State<SheetsScreen> {
         final reps = store.employees.where((e) => e.active).toList();
         final rep = _rep;
         if (rep == null) {
-          return const Center(
+          return Center(
             child: Padding(
               padding: EdgeInsets.all(T.s5),
               child: Text(context.t('sh_none_rep')),
@@ -102,7 +102,7 @@ class _SheetsScreenState extends State<SheetsScreen> {
                   ],
                 ),
               ),
-              const TabBar(
+              TabBar(
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
                 tabs: [Tab(text: context.t('sh_t_plan')), Tab(text: context.t('sh_t_cov')), Tab(text: context.t('sh_t_opp')), Tab(text: context.t('sh_t_lists'))],
