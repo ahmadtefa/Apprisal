@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../i18n.dart';
+import '../template_en.dart';
 
 import '../data/store.dart';
 import '../design.dart';
@@ -185,7 +186,7 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
         initiallyExpanded: true,
         title: Row(
           children: [
-            Expanded(child: Text(section.label,  style: Theme.of(context).textTheme.titleMedium)),
+            Expanded(child: Text(tpl(context, section.label),  style: Theme.of(context).textTheme.titleMedium)),
             Text('$score / ${section.max}', style: Theme.of(context).textTheme.titleSmall),
           ],
         ),
@@ -225,7 +226,7 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
               padding: const EdgeInsets.only(bottom: 6),
               child: Row(
                 children: [
-                  Expanded(child: Text(group.label,  style: Theme.of(context).textTheme.titleSmall)),
+                  Expanded(child: Text(tpl(context, group.label),  style: Theme.of(context).textTheme.titleSmall)),
                   Text('${_e.groupManager(group)} / ${group.max}', style: Theme.of(context).textTheme.labelLarge),
                   const SizedBox(width: 8),
                   Text(fmtPercent(_e.groupPercent(group)), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.primary)),
@@ -346,7 +347,7 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
                         visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,
                         labelStyle: Theme.of(context).textTheme.labelSmall,
-                        label: Text('${s.label} ${fmtPercent(_e.sectionPercent(s))}'),
+                        label: Text('${tpl(context, s.label)} ${fmtPercent(_e.sectionPercent(s))}'),
                       ),
                     ),
                 ],
@@ -476,7 +477,7 @@ class ScoreLineTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(line.label,  style: Theme.of(context).textTheme.titleSmall)),
+              Expanded(child: Text(tpl(context, line.label),  style: Theme.of(context).textTheme.titleSmall)),
               Text(
                 '${manager ?? 0} / ${line.max}',
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(color: scheme.primary),
@@ -614,7 +615,7 @@ class PercentLineTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(line.label,  style: Theme.of(context).textTheme.titleSmall)),
+              Expanded(child: Text(tpl(context, line.label),  style: Theme.of(context).textTheme.titleSmall)),
               Text('$score / ${line.max}', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: scheme.primary)),
             ],
           ),
@@ -649,7 +650,7 @@ class PercentLineTile extends StatelessWidget {
           if (line.hint.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: T.s1),
-              child: Text(line.hint, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+              child: Text(tpl(context, line.hint), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
             ),
         ],
       ),
@@ -701,7 +702,7 @@ class BandsLineTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(line.label,  style: Theme.of(context).textTheme.titleSmall)),
+              Expanded(child: Text(tpl(context, line.label),  style: Theme.of(context).textTheme.titleSmall)),
               Text('$score / ${line.max}', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: scheme.primary)),
             ],
           ),
@@ -726,7 +727,7 @@ class BandsLineTile extends StatelessWidget {
           if (line.hint.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: T.s1),
-              child: Text(line.hint, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+              child: Text(tpl(context, line.hint), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
             ),
         ],
       ),
@@ -760,7 +761,7 @@ class ToggleLineTile extends StatelessWidget {
               entry.flag = v;
               onChanged();
             },
-      title: Text(line.label),
+      title: Text(tpl(context, line.label)),
       subtitle: Text(
         '${entry.flag == true ? line.max : 0} / ${line.max}',
         

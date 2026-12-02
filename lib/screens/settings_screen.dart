@@ -7,6 +7,7 @@ import '../data/store.dart';
 import '../design.dart';
 import '../export/files.dart';
 import '../i18n.dart';
+import '../template_en.dart';
 import '../models/template.dart';
 import '../ui.dart';
 import 'pin_dialogs.dart';
@@ -300,7 +301,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         childrenPadding: const EdgeInsets.only(bottom: T.s2),
         title: Row(
           children: [
-            Expanded(child: Text(section.label, style: Theme.of(context).textTheme.bodyMedium)),
+            Expanded(child: Text(tpl(context, section.label), style: Theme.of(context).textTheme.bodyMedium)),
             Text('${section.max}', style: Theme.of(context).textTheme.labelMedium),
           ],
         ),
@@ -310,7 +311,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.only(top: T.s2, bottom: T.s1),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: Text(group.label, style: Theme.of(context).textTheme.labelMedium),
+                child: Text(tpl(context, group.label), style: Theme.of(context).textTheme.labelMedium),
               ),
             ),
             for (final line in group.lines)

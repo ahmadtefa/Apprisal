@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../design.dart';
 import '../i18n.dart';
+import '../template_en.dart';
 import '../models/evaluation.dart';
 import '../models/settings.dart';
 import '../ui.dart';
@@ -68,7 +69,7 @@ class EvaluationSummary extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: 120,
-                    child: Text(s.label, style: Theme.of(context).textTheme.labelMedium),
+                    child: Text(tpl(context, s.label), style: Theme.of(context).textTheme.labelMedium),
                   ),
                   Expanded(
                     child: ClipRRect(
