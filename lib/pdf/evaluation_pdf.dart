@@ -9,7 +9,10 @@ import '../models/settings.dart';
 import '../models/template.dart';
 import '../scoring/scoring.dart';
 
-String _pct(num v) => '${v.toStringAsFixed(1)}%';
+// Numbers are wrapped in a left-to-right run so %, / and decimals keep their order in right-to-left text.
+String _ltr(String v) => '\u202A$v\u202C';
+
+String _pct(num v) => _ltr('${v.toStringAsFixed(1)}%');
 
 String _day(DateTime? at) {
   if (at == null) return '';
@@ -36,7 +39,7 @@ String lineDetail(ScoreLine line, LineEntry? entry) {
       final target = entry?.target;
       if (input == null) return '';
       String n(num v) => v == v.roundToDouble() ? v.round().toString() : v.toString();
-      return target == null ? n(input) : '${n(input)} / ${n(target)}';
+      return _ltr(target == null ? n(input) : '${n(input)} / ${n(target)}');
     case LineKind.bands:
       final input = entry?.input;
       if (input == null) return '';
@@ -143,7 +146,7 @@ Future<Uint8List> buildEvaluationPdf(Evaluation e, AppSettings settings, {DateTi
     padding: const pw.EdgeInsets.all(8),
     decoration: pw.BoxDecoration(border: pw.Border.all(color: accent, width: 1), borderRadius: pw.BorderRadius.circular(4)),
     child: pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
-      pw.Text('الإجمالي: ${e.managerTotal} / ${e.maxTotal}', style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
+      pw.Text('الإجمالي: ${_ltr('${e.managerTotal} / ${e.maxTotal}')}', style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
       pw.Text('النسبة: ${_pct(e.percent)}', style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
       pw.Text('التقدير: ${rating.isEmpty ? '-' : rating}', style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
     ].reversed.toList()),
