@@ -1,6 +1,8 @@
 @Tags(['mockups'])
 library;
 
+import 'dart:io';
+
 import 'package:apprisal/data/memory_repository.dart';
 import 'package:apprisal/data/repository.dart';
 import 'package:apprisal/data/store.dart';
@@ -22,6 +24,13 @@ Future<void> loadFonts() async {
     loader.addFont(rootBundle.load('assets/fonts/IBMPlexSansArabic-$weight.ttf'));
   }
   await loader.load();
+  // Flutter's test runner leaves the icon font out, so icons would be boxes.
+  final iconPath = Platform.environment['MATERIAL_ICONS_FONT'];
+  if (iconPath != null && File(iconPath).existsSync()) {
+    final icons = FontLoader('MaterialIcons');
+    icons.addFont(Future.value(ByteData.sublistView(File(iconPath).readAsBytesSync())));
+    await icons.load();
+  }
 }
 
 /// Fills an evaluation up to [score] of 500, so the mockups show real numbers.
