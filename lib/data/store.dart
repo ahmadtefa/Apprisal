@@ -40,6 +40,12 @@ class Store extends ChangeNotifier {
     if (data.audit.length > 2000) data.audit.removeRange(0, data.audit.length - 2000);
   }
 
+  /// Saves whatever the caller changed in [data] and records it in the log.
+  Future<void> commit(String action, String detail) async {
+    _audit(action, detail);
+    await _persist();
+  }
+
   Employee? employee(String id) => data.employeeById(id);
 
   List<Employee> get employees {

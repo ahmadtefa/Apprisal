@@ -5,6 +5,7 @@ import '../design.dart';
 import 'employees_screen.dart';
 import 'evaluations_screen.dart';
 import 'ranking_screen.dart';
+import 'sheets_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -26,7 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return DefaultTabController(
-      length: 4,
+      length: 5,
       child: Scaffold(
         appBar: AppBar(
           titleSpacing: T.s4,
@@ -56,6 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Tab(text: 'التقييمات'),
               Tab(text: 'المندوبون'),
               Tab(text: 'الترتيب'),
+              Tab(text: 'الشيتات'),
               Tab(text: 'الإعدادات'),
             ],
           ),
@@ -73,6 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             EmployeesScreen(store: widget.store),
             RankingScreen(store: widget.store, year: _year, quarter: _quarter),
+            SheetsScreen(store: widget.store),
             SettingsScreen(store: widget.store),
           ],
         ),

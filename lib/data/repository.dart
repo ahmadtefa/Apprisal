@@ -2,16 +2,21 @@ import '../models/audit.dart';
 import '../models/employee.dart';
 import '../models/evaluation.dart';
 import '../models/settings.dart';
+import '../models/sheets.dart';
 
 /// Everything the app stores, in one object. Local today; a remote
 /// implementation can load and save the same shape later without touching screens.
 class AppData {
-  AppData({required this.employees, required this.evaluations, required this.settings, required this.audit});
+  AppData({required this.employees, required this.evaluations, required this.settings, required this.audit, SheetsData? sheets})
+      : sheets = sheets ?? SheetsData();
 
   final List<Employee> employees;
   final List<Evaluation> evaluations;
   AppSettings settings;
   final List<AuditEntry> audit;
+
+  /// The rep's three work sheets. Older files without them load as empty sheets.
+  final SheetsData sheets;
 
   static const int schemaVersion = 1;
 
@@ -61,6 +66,7 @@ class AppData {
         'evaluations': [for (final e in evaluations) e.toJson()],
         'settings': settings.toJson(),
         'audit': [for (final a in audit) a.toJson()],
+        'sheets': sheets.toJson(),
       };
 
   factory AppData.fromJson(Map<String, dynamic> j) => AppData(
@@ -76,6 +82,7 @@ class AppData {
         audit: [
           for (final a in (j['audit'] as List? ?? const [])) AuditEntry.fromJson((a as Map).cast<String, dynamic>()),
         ],
+        sheets: j['sheets'] is Map ? SheetsData.fromJson((j['sheets'] as Map).cast<String, dynamic>()) : null,
       );
 }
 
@@ -95,12 +102,16 @@ class MergeReport {
   int addedEvaluations = 0;
   int updatedEvaluations = 0;
   int skippedEvaluations = 0;
+  int addedSheets = 0;
+  int updatedSheets = 0;
+  int skippedSheets = 0;
 
-  bool get changed => addedEmployees + updatedEmployees + addedEvaluations + updatedEvaluations > 0;
+  bool get changed => addedEmployees + updatedEmployees + addedEvaluations + updatedEvaluations + addedSheets + updatedSheets > 0;
 
   String get summary =>
       'الموظفون: أُضيف $addedEmployees، حُدِّث $updatedEmployees، تُرك $skippedEmployees. '
-      'التقييمات: أُضيف $addedEvaluations، حُدِّث $updatedEvaluations، تُرك $skippedEvaluations.';
+      'التقييمات: أُضيف $addedEvaluations، حُدِّث $updatedEvaluations، تُرك $skippedEvaluations. '
+      'الشيتات: أُضيف $addedSheets، حُدِّث $updatedSheets، تُرك $skippedSheets.';
 }
 
 /// Merges an imported file into the data already on this device, by id.
@@ -139,6 +150,46 @@ MergeReport mergeInto(AppData target, AppData incoming) {
       report.updatedEvaluations++;
     } else {
       report.skippedEvaluations++;
+    }
+  }
+
+  int sheetsAdded = 0;
+  int sheetsUpdated = 0;
+  int sheetsSkipped = 0;
+  void mergeRecords<T>(List<T> into, List<T> from, String Function(T) id, DateTime Function(T) at) {
+    for (final inc in from) {
+      final i = into.indexWhere((e) => id(e) == id(inc));
+      if (i < 0) {
+        into.add(inc);
+        sheetsAdded++;
+      } else if (at(inc).isAfter(at(into[i]))) {
+        into[i] = inc;
+        sheetsUpdated++;
+      } else {
+        sheetsSkipped++;
+      }
+    }
+  }
+
+  final ts = target.sheets;
+  final inSheets = incoming.sheets;
+  mergeRecords<Account>(ts.accounts, inSheets.accounts, (e) => e.id, (e) => e.updatedAt);
+  mergeRecords<Visit>(ts.visits, inSheets.visits, (e) => e.id, (e) => e.updatedAt);
+  mergeRecords<Opportunity>(ts.opportunities, inSheets.opportunities, (e) => e.id, (e) => e.updatedAt);
+  mergeRecords<CoverageRow>(ts.coverage, inSheets.coverage, (e) => e.id, (e) => e.updatedAt);
+  report
+    ..addedSheets = sheetsAdded
+    ..updatedSheets = sheetsUpdated
+    ..skippedSheets = sheetsSkipped;
+  for (final list in [
+    [ts.lookups.specialities, inSheets.lookups.specialities],
+    [ts.lookups.objectives, inSheets.lookups.objectives],
+    [ts.lookups.accountTypes, inSheets.lookups.accountTypes],
+    [ts.lookups.areas, inSheets.lookups.areas],
+    [ts.lookups.products, inSheets.lookups.products],
+  ]) {
+    for (final v in list[1]) {
+      if (!list[0].contains(v)) list[0].add(v);
     }
   }
 

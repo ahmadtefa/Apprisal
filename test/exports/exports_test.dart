@@ -3,7 +3,12 @@ library;
 
 import 'dart:io';
 
+import 'package:apprisal/data/memory_repository.dart';
+import 'package:apprisal/data/sheets_ops.dart';
+import 'package:apprisal/data/store.dart';
+import 'package:apprisal/export/sheet_export.dart';
 import 'package:apprisal/export/xlsx_export.dart';
+import 'package:apprisal/models/sheets.dart';
 import 'package:apprisal/models/evaluation.dart';
 import 'package:apprisal/models/settings.dart';
 import 'package:apprisal/models/template.dart';
@@ -75,5 +80,46 @@ void main() {
     final rank = buildRankingXlsx([a, b, c], AppSettings.defaults());
     File('${dir.path}/ranking.xlsx').writeAsBytesSync(rank);
     File('${dir.path}/expected.txt').writeAsStringSync('${a.managerTotal} ${a.maxTotal} ${a.percent.toStringAsFixed(4)} ${a.rating(AppSettings.defaults().ratings)}\n');
+  });
+
+  test('the three sheets export to PDF and Excel', () async {
+    final store = Store(MemoryRepository());
+    await store.load();
+    final a = await store.addAccount('مستشفى دار الشفا', repId: 'r1');
+    final b = await store.addAccount('مستشفى النزهة Intl', repId: 'r1');
+    for (var i = 0; i < 30; i++) {
+      final v = Visit(
+        id: 'v$i',
+        repId: 'r1',
+        date: DateTime(2026, 3, 1 + i % 28),
+        accountId: i.isEven ? a.id : b.id,
+        customer: 'د. تجربة $i',
+        speciality: 'ICU',
+        timePlanned: i.isEven ? 'AM' : 'PM',
+        objective: 'عمل ديمو',
+        done: i % 7 == 0 ? false : true,
+        notDoneReason: i % 7 == 0 ? 'العميل في إجازة' : '',
+        agreed: 'سيتم عمل ديمو خلال يومين',
+        updatedAt: DateTime(2026, 3, 1),
+      );
+      await store.saveVisit(v, isNew: true);
+    }
+    final c = await store.ensureCoverage('r1', 2026, a.id);
+    for (var i = 0; i < 12; i++) {
+      c.months[i] = 2 + i % 3;
+    }
+    await store.saveCoverage(c);
+    final o = Opportunity(id: 'o1', repId: 'r1', accountId: a.id, items: 'Suction, Ventilator', offer: true, expectedAmount: 250000, expectedMonth: 6, updatedAt: DateTime(2026, 3, 1));
+    await store.saveOpportunity(o, isNew: true);
+
+    final visits = visitsTable(store, 'r1', year: 2026);
+    final cov = coverageTable(store, 'r1', 2026);
+    final funnel = funnelTable(store, 'r1');
+    File('${dir.path}/visits.xlsx').writeAsBytesSync(tableXlsx(visits));
+    File('${dir.path}/coverage.xlsx').writeAsBytesSync(tableXlsx(cov));
+    File('${dir.path}/funnel.xlsx').writeAsBytesSync(tableXlsx(funnel));
+    File('${dir.path}/visits.pdf').writeAsBytesSync(await tablePdf(visits, repName: 'مندوب تجربة', period: '2026', printedAt: DateTime(2026, 12, 2)));
+    File('${dir.path}/coverage.pdf').writeAsBytesSync(await tablePdf(cov, repName: 'مندوب تجربة', period: '2026', printedAt: DateTime(2026, 12, 2)));
+    expect(visits.rows.length, 30);
   });
 }
