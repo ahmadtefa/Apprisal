@@ -8,17 +8,19 @@ import 'ranking_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.store});
+  const HomeScreen({super.key, required this.store, this.initialYear, this.initialQuarter});
 
   final Store store;
+  final int? initialYear;
+  final int? initialQuarter;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _year = DateTime.now().year;
-  int _quarter = ((DateTime.now().month - 1) ~/ 3) + 1;
+  late int _year = widget.initialYear ?? DateTime.now().year;
+  late int _quarter = widget.initialQuarter ?? ((DateTime.now().month - 1) ~/ 3) + 1;
 
   @override
   Widget build(BuildContext context) {

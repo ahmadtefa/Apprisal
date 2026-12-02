@@ -165,10 +165,14 @@ class ScoreTemplate {
 
     ScoreGroup single(String key, String label, ScoreLine line) => ScoreGroup(key: key, label: label, lines: [line]);
 
-    List<ScoreLine> four(String key, int each, {int? lastLine}) => [
-          for (var i = 1; i <= 4; i++)
-            ScoreLine(key: '$key.$i', label: 'بند $i', max: i == 4 && lastLine != null ? lastLine : each),
+    List<ScoreLine> named(String key, List<String> names, List<int> maxes) => [
+          for (var i = 0; i < names.length; i++) ScoreLine(key: '$key.${i + 1}', label: names[i], max: maxes[i]),
         ];
+    List<ScoreLine> four(String key, int each, List<String> names, {int? lastLine}) => named(
+          key,
+          names,
+          [each, each, each, lastLine ?? each],
+        );
 
     return ScoreTemplate(sections: [
       ScoreSection(key: 'sales', label: 'المبيعات', groups: [
@@ -180,30 +184,29 @@ class ScoreTemplate {
         single('sales.items', 'عدد الأصناف المباعة', measured('sales.items.count', 'عدد الأصناف', 50, LineKind.bands,
             bands: const [ScoreBand(atLeast: 5, score: 50), ScoreBand(atLeast: 2, score: 25), ScoreBand(atLeast: 1, score: 10)],
             hint: '٥ أصناف أو أكثر = كاملة، ٢ إلى ٤ = ٢٥، صنف واحد = ١٠، ولا صنف = صفر.')),
-        single('sales.classA', 'المبيعات لمجموعات كبرى أو عملاء Class A', fixed('sales.classA.flag', 'تحقق البند', 50,
+        single('sales.classA', 'المبيعات لمجموعات كبرى أو عملاء Class A', fixed('sales.classA.flag', 'المبيعات لمجموعات كبرى / عملاء Class A', 50,
             hint: 'الدرجة كاملة أو صفر.')),
-        single('sales.turnkey', 'المبيعات تجهيز لعملاء turn key', fixed('sales.turnkey.flag', 'تحقق البند', 50,
+        single('sales.turnkey', 'المبيعات تجهيز لعملاء turn key', fixed('sales.turnkey.flag', 'المبيعات تجهيز لعملاء turn key', 50,
             hint: 'الدرجة كاملة أو صفر.')),
       ]),
       ScoreSection(key: 'core', label: 'الكفاءات الأساسية', groups: [
-        ScoreGroup(key: 'core.job', label: 'الإلمام بالوظيفة', lines: four('core.job', 5)),
-        ScoreGroup(key: 'core.focus', label: 'التركيز والاهتمام بالعملاء', lines: four('core.focus', 5)),
-        ScoreGroup(key: 'core.team', label: 'المساهمة في نجاح الفريق', lines: four('core.team', 5)),
-        ScoreGroup(key: 'core.comm', label: 'مهارات التواصل', lines: four('core.comm', 5)),
-        ScoreGroup(key: 'core.mastery', label: 'إتقان العمل', lines: four('core.mastery', 5)),
+        ScoreGroup(key: 'core.job', label: 'الإلمام بالوظيفة', lines: four('core.job', 5, ['معرفة المنتجات', 'معرفة الأسعار والسياسات', 'معرفة إجراءات البيع والأنظمة', 'تطبيق المعرفة في الميدان'])),
+        ScoreGroup(key: 'core.focus', label: 'التركيز والاهتمام بالعملاء', lines: four('core.focus', 5, ['فهم احتياجات العميل', 'المتابعة بعد البيع', 'التعامل مع الشكاوى', 'بناء علاقات طويلة الأمد'])),
+        ScoreGroup(key: 'core.team', label: 'المساهمة في نجاح الفريق', lines: four('core.team', 5, ['التعاون مع الزملاء', 'مشاركة المعلومات', 'دعم أهداف الفريق', 'تقبل الملاحظات'])),
+        ScoreGroup(key: 'core.comm', label: 'مهارات التواصل', lines: four('core.comm', 5, ['وضوح العرض', 'حسن الإصغاء', 'كتابة التقارير والرسائل', 'الإقناع والتفاوض'])),
+        ScoreGroup(key: 'core.mastery', label: 'إتقان العمل', lines: four('core.mastery', 5, ['الدقة', 'جودة الأداء', 'إنجاز المهام في وقتها', 'استخدام أدوات العمل بشكل صحيح'])),
       ]),
       ScoreSection(key: 'personal', label: 'الكفاءات الشخصية', groups: [
-        ScoreGroup(key: 'personal.discipline', label: 'الإنضباط والإلتزام بالمواعيد', lines: four('personal.discipline', 5)),
-        ScoreGroup(key: 'personal.adapt', label: 'القدرة على التكيف والمرونة', lines: four('personal.adapt', 3, lastLine: 2)),
+        ScoreGroup(key: 'personal.discipline', label: 'الإنضباط والإلتزام بالمواعيد', lines: four('personal.discipline', 5, ['الحضور في الموعد', 'الالتزام بجدول الزيارات', 'الانتظام في الحضور', 'تسليم التقارير في موعدها'])),
+        ScoreGroup(key: 'personal.adapt', label: 'القدرة على التكيف والمرونة', lines: four('personal.adapt', 3, ['التكيف مع تغيّر الخطة', 'العمل تحت الضغط', 'قبول المهام الجديدة', 'تعلّم الأنظمة الجديدة'], lastLine: 2)),
       ]),
       ScoreSection(key: 'functional', label: 'الكفاءات الوظيفية', groups: [
-        ScoreGroup(key: 'functional.planning', label: 'التخطيط والتنظيم', lines: four('functional.planning', 10)),
-        ScoreGroup(key: 'functional.conduct', label: 'السلوك المهني', lines: four('functional.conduct', 5)),
-        ScoreGroup(key: 'functional.creativity', label: 'الإبداع', lines: [
-          ScoreLine(key: 'functional.creativity.1', label: 'بند 1', max: 3),
-          ScoreLine(key: 'functional.creativity.2', label: 'بند 2', max: 3),
-          ScoreLine(key: 'functional.creativity.3', label: 'بند 3', max: 3),
-        ]),
+        ScoreGroup(key: 'functional.planning', label: 'التخطيط والتنظيم', lines: four('functional.planning', 10, ['تخطيط الزيارات', 'تنظيم خط السير والوقت', 'متابعة تحقيق المستهدف', 'ترتيب أولويات العملاء'])),
+        ScoreGroup(key: 'functional.conduct', label: 'السلوك المهني', lines: four('functional.conduct', 5, ['المظهر العام', 'الأمانة والنزاهة', 'احترام سياسات الشركة', 'احترام العملاء والزملاء'])),
+        ScoreGroup(
+            key: 'functional.creativity',
+            label: 'الإبداع',
+            lines: named('functional.creativity', ['أفكار جديدة للبيع', 'حل المشكلات بطرق جديدة', 'فتح عملاء وأسواق جديدة'], [3, 3, 3])),
       ]),
     ]);
   }

@@ -79,6 +79,15 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
           ],
         ),
         actions: [
+          if (!_locked)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: FilledButton.icon(
+                onPressed: _signOff,
+                icon: const Icon(Icons.verified_outlined),
+                label: const Text('توقيع'),
+              ),
+            ),
           if (_locked)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -91,7 +100,7 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 130),
+        padding: const EdgeInsets.only(bottom: 24),
         children: [
           _headerCard(context, settings),
           for (final section in _e.template.sections) _sectionCard(context, section),
@@ -118,9 +127,9 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    '${_e.employeeName} · $region · $department',
+                    '$region · $department',
                     textDirection: TextDirection.rtl,
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: Theme.of(context).textTheme.titleSmall,
                   ),
                 ),
                 Chip(
@@ -129,8 +138,6 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 6),
-            Text(_e.quarterLabel, textDirection: TextDirection.rtl),
             if (_locked && _e.managerSignedAt != null) ...[
               const SizedBox(height: 6),
               Text('وقّع: ${_e.managerName} · ${fmtDate(_e.managerSignedAt)}', textDirection: TextDirection.rtl),
@@ -290,34 +297,33 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 10,
-              runSpacing: 4,
+            Row(
               children: [
-                Text('$total / ${_e.maxTotal}', style: Theme.of(context).textTheme.titleLarge),
+                Text('$total / ${_e.maxTotal}', style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(width: 10),
                 Text(fmtPercent(pct), style: Theme.of(context).textTheme.titleMedium?.copyWith(color: scheme.primary)),
-                Chip(label: Text(rating.isEmpty ? '—' : rating)),
-                if (!_locked)
-                  FilledButton.icon(
-                    onPressed: _signOff,
-                    icon: const Icon(Icons.verified_outlined),
-                    label: const Text('توقيع وإقفال'),
-                  ),
+                const Spacer(),
+                RatingBadge(label: rating.isEmpty ? '—' : rating, dense: true),
               ],
             ),
             const SizedBox(height: 6),
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              children: [
-                for (final s in _e.template.sections)
-                  Chip(
-                    visualDensity: VisualDensity.compact,
-                    label: Text('${s.label} ${fmtPercent(_e.sectionPercent(s))}'),
-                  ),
-              ],
+            SizedBox(
+              height: 30,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  for (final s in _e.template.sections)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 6),
+                      child: Chip(
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        labelStyle: Theme.of(context).textTheme.labelSmall,
+                        label: Text('${s.label} ${fmtPercent(_e.sectionPercent(s))}'),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ],
         ),
@@ -427,6 +433,15 @@ class ScoreLineTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final manager = entry.manager;
     final self = entry.self;
+    Widget labelled(String label, Widget child) => Row(
+          children: [
+            SizedBox(
+              width: 56,
+              child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
+            ),
+            Expanded(child: child),
+          ],
+        );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: T.s2),
       child: Column(
@@ -434,7 +449,7 @@ class ScoreLineTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(line.label, textDirection: TextDirection.rtl)),
+              Expanded(child: Text(line.label, textDirection: TextDirection.rtl, style: Theme.of(context).textTheme.titleSmall)),
               Text(
                 '${manager ?? 0} / ${line.max}',
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(color: scheme.primary),
@@ -442,84 +457,79 @@ class ScoreLineTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: T.s1),
-          if (line.max <= 5)
-            _chips(context, manager, line.max, (v) {
-              entry.manager = v;
-              onChanged();
-            })
-          else
-            _slider(context, manager, (v) {
-              entry.manager = v;
-              onChanged();
-            }),
+          labelled(
+            'المدير',
+            line.max <= 5
+                ? _chips(context, manager, line.max, (v) {
+                    entry.manager = v;
+                    onChanged();
+                  }, primary: true)
+                : _slider(context, manager, (v) {
+                    entry.manager = v;
+                    onChanged();
+                  }, primary: true),
+          ),
           const SizedBox(height: T.s1),
-          Row(
-            children: [
-              SizedBox(
-                width: 92,
-                child: Text('تقييم المندوب', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
-              ),
-              Expanded(
-                child: line.max <= 5
-                    ? _chips(context, self, line.max, (v) {
-                        entry.self = v;
-                        onChanged();
-                      }, small: true)
-                    : _slider(context, self, (v) {
-                        entry.self = v;
-                        onChanged();
-                      }, small: true),
-              ),
-            ],
+          labelled(
+            'المندوب',
+            line.max <= 5
+                ? _chips(context, self, line.max, (v) {
+                    entry.self = v;
+                    onChanged();
+                  })
+                : _slider(context, self, (v) {
+                    entry.self = v;
+                    onChanged();
+                  }),
           ),
         ],
       ),
     );
   }
 
-  Widget _chips(BuildContext context, int? value, int max, ValueChanged<int> onPick, {bool small = false}) {
+  Widget _chips(BuildContext context, int? value, int max, ValueChanged<int> onPick, {bool primary = false}) {
     final scheme = Theme.of(context).colorScheme;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.start,
+    final fill = primary ? scheme.primary : scheme.secondaryContainer;
+    final onFill = primary ? scheme.onPrimary : scheme.onSecondaryContainer;
+    return Wrap(
+      spacing: 4,
+      runSpacing: 4,
       children: [
         for (var i = 0; i <= max; i++)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: T.s1),
-            child: SizedBox(
-              height: small ? 32 : 44,
-              width: small ? 32 : 44,
-              child: OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  backgroundColor: value == i ? scheme.primary : null,
-                  foregroundColor: value == i ? scheme.onPrimary : scheme.onSurface,
-                  side: BorderSide(color: value == i ? scheme.primary : scheme.outlineVariant),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(T.rSm)),
-                ),
-                onPressed: locked
-                    ? null
-                    : () {
-                        onPick(i);
-                      },
-                child: Text('$i', style: TextStyle(fontSize: small ? 12 : 15, fontWeight: FontWeight.w600)),
+          SizedBox(
+            height: 38,
+            width: 38,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(38, 38),
+                backgroundColor: value == i ? fill : null,
+                foregroundColor: value == i ? onFill : scheme.onSurface,
+                side: BorderSide(color: value == i ? fill : scheme.outlineVariant),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(T.rSm)),
               ),
+              onPressed: locked ? null : () => onPick(i),
+              child: Text('$i', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             ),
           ),
       ],
     );
   }
 
-  Widget _slider(BuildContext context, int? value, ValueChanged<int> onPick, {bool small = false}) {
+  Widget _slider(BuildContext context, int? value, ValueChanged<int> onPick, {bool primary = false}) {
     final scheme = Theme.of(context).colorScheme;
+    final color = primary ? scheme.primary : scheme.secondary;
     final v = (value ?? 0).toDouble();
     return Row(
       children: [
         Expanded(
           child: SliderTheme(
             data: SliderTheme.of(context).copyWith(
-              trackHeight: small ? 4 : 6,
-              thumbShape: RoundSliderThumbShape(enabledThumbRadius: small ? 8 : 11),
-              overlayShape: RoundSliderOverlayShape(overlayRadius: small ? 14 : 20),
+              trackHeight: 5,
+              activeTrackColor: color,
+              thumbColor: color,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 18),
             ),
             child: Slider(
               value: v,
@@ -527,20 +537,16 @@ class ScoreLineTile extends StatelessWidget {
               max: line.max.toDouble(),
               divisions: line.max,
               label: '${value ?? 0}',
-              onChanged: locked
-                  ? null
-                  : (nv) {
-                      onPick(nv.round());
-                    },
+              onChanged: locked ? null : (nv) => onPick(nv.round()),
             ),
           ),
         ),
         SizedBox(
-          width: small ? 28 : 44,
+          width: 32,
           child: Text(
             '${value ?? 0}',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: small ? 13 : 20, fontWeight: FontWeight.w700, color: scheme.primary),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: color),
           ),
         ),
       ],
@@ -591,7 +597,8 @@ class PercentLineTile extends StatelessWidget {
               NumberField(
                 controller: inputCtl,
                 enabled: !locked,
-                hint: 'المبيعات',
+                label: 'المحقق',
+                width: 120,
                 onChanged: (v) {
                   entry.input = parseNumber(v);
                   onChanged();
@@ -601,7 +608,8 @@ class PercentLineTile extends StatelessWidget {
               NumberField(
                 controller: targetCtl,
                 enabled: !locked,
-                hint: 'المستهدف',
+                label: 'المستهدف',
+                width: 120,
                 onChanged: (v) {
                   entry.target = parseNumber(v);
                   onChanged();
@@ -676,7 +684,7 @@ class BandsLineTile extends StatelessWidget {
               NumberField(
                 controller: inputCtl,
                 enabled: !locked,
-                hint: 'العدد',
+                label: 'العدد',
                 onChanged: (v) {
                   entry.input = parseNumber(v);
                   onChanged();

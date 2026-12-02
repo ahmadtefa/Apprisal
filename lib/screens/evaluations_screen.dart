@@ -167,7 +167,6 @@ class _RepCard extends StatelessWidget {
                         if (employee.region.isNotEmpty) employee.region,
                         if (employee.department.isNotEmpty) employee.department,
                         if (current == null && last != null) 'آخر تقييم ${last.quarterLabel}',
-                        if (current == null) 'لم يبدأ تقييم الربع',
                       ].join(' · '),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                     ),
@@ -187,8 +186,9 @@ class _RepCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     current == null ? 'لم يبدأ' : (signed ? 'موقَّع' : 'مسودة'),
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           color: signed ? scheme.primary : scheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
                         ),
                   ),
                 ],

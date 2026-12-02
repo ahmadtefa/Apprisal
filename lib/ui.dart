@@ -77,6 +77,7 @@ class NumberField extends StatelessWidget {
     this.onChanged,
     this.width = 92,
     this.suffix,
+    this.label,
   });
 
   final TextEditingController controller;
@@ -85,6 +86,7 @@ class NumberField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final double width;
   final String? suffix;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +99,7 @@ class NumberField extends StatelessWidget {
         textAlign: TextAlign.center,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩۰-۹.,٫]'))],
-        decoration: InputDecoration(hintText: hint, suffixText: suffix),
+        decoration: InputDecoration(hintText: hint, labelText: label, suffixText: suffix),
         onChanged: onChanged,
       ),
     );
