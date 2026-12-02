@@ -76,16 +76,17 @@ void main() {
 
     final v = rep.sheets.visits.first;
     v.agreed = 'تعديل جديد';
-    v.updatedAt = DateTime(2026, 4, 1);
+    final base = DateTime.now();
+    v.updatedAt = base.add(const Duration(days: 1));
     final second = previewExchange(manager, buildExchangeFile(rep, rep.employee(repId)!));
     expect(second.updated, greaterThanOrEqualTo(1));
     expect(await applyExchange(manager, second), isNull);
     expect(manager.sheets.visits.firstWhere((x) => x.id == v.id).agreed, 'تعديل جديد');
 
-    manager.sheets.visits.firstWhere((x) => x.id == v.id).updatedAt = DateTime(2026, 5, 1);
+    manager.sheets.visits.firstWhere((x) => x.id == v.id).updatedAt = base.add(const Duration(days: 3));
     manager.sheets.visits.firstWhere((x) => x.id == v.id).agreed = 'تعديل المدير';
     v.agreed = 'أقدم';
-    v.updatedAt = DateTime(2026, 4, 15);
+    v.updatedAt = base.add(const Duration(days: 2));
     final third = previewExchange(manager, buildExchangeFile(rep, rep.employee(repId)!));
     await applyExchange(manager, third);
     expect(manager.sheets.visits.firstWhere((x) => x.id == v.id).agreed, 'تعديل المدير');
@@ -148,7 +149,7 @@ void main() {
   test('the same id twice in one file keeps the last row', () async {
     final (rep, repId) = await repDevice();
     final a = rep.sheets.accounts.first;
-    rep.sheets.visits.add(Visit(id: 'v0', repId: repId, date: DateTime(2026, 3, 2), accountId: a.id, agreed: 'الأخير', updatedAt: DateTime(2026, 6, 1)));
+    rep.sheets.visits.add(Visit(id: 'v0', repId: repId, date: DateTime(2026, 3, 2), accountId: a.id, agreed: 'الأخير', updatedAt: DateTime.now().add(const Duration(days: 9))));
     final manager = await fresh();
     final p = previewExchange(manager, buildExchangeFile(rep, rep.employee(repId)!));
     expect(p.visits.length, 3);
