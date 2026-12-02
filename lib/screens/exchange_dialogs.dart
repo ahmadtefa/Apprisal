@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../data/sheets_ops.dart';
 import '../data/store.dart';
 import '../design.dart';
 import '../exchange/exchange.dart';
 import '../export/files.dart';
 import '../models/employee.dart';
-import '../ui.dart';
 
 /// The rep writes one file for the manager.
 Future<void> sendExchangeFile(BuildContext context, Store store, Employee rep, {bool backup = false}) async {
@@ -105,13 +105,15 @@ class _PreviewDialogState extends State<_PreviewDialog> {
           onPressed: p.duplicate
               ? null
               : () async {
+                  final nav = Navigator.of(context);
+                  final messenger = ScaffoldMessenger.of(context);
                   final err = await applyExchange(widget.store, p);
                   if (!mounted) return;
                   if (err != null) {
                     setState(() => _message = err);
                   } else {
-                    Navigator.pop(context);
-                    toast(context, 'تم استيراد الملف.');
+                    nav.pop();
+                    messenger.showSnackBar(const SnackBar(content: Text('تم استيراد الملف.')));
                   }
                 },
           child: const Text('استيراد'),
