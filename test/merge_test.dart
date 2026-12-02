@@ -3,7 +3,7 @@ import 'package:apprisal/models/employee.dart';
 import 'package:apprisal/models/evaluation.dart';
 import 'package:apprisal/models/settings.dart';
 import 'package:apprisal/models/template.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide Evaluation;
 
 Employee emp(String id, String name, DateTime at) =>
     Employee(id: id, name: name, createdAt: at, updatedAt: at);

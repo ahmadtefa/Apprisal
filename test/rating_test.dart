@@ -2,7 +2,7 @@ import 'package:apprisal/models/evaluation.dart';
 import 'package:apprisal/models/settings.dart';
 import 'package:apprisal/models/template.dart';
 import 'package:apprisal/scoring/scoring.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide Evaluation;
 
 /// An evaluation whose manager total is exactly [score] out of 500.
 ///

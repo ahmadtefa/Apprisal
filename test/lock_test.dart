@@ -2,7 +2,7 @@ import 'package:apprisal/data/memory_repository.dart';
 import 'package:apprisal/data/store.dart';
 import 'package:apprisal/models/evaluation.dart';
 import 'package:apprisal/models/template.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide Evaluation;
 
 Future<Store> freshStore() async {
   final store = Store(MemoryRepository());

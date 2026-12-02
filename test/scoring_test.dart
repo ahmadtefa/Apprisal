@@ -1,7 +1,7 @@
 import 'package:apprisal/models/evaluation.dart';
 import 'package:apprisal/models/template.dart';
 import 'package:apprisal/scoring/scoring.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide Evaluation;
 
 ScoreLine lineOf(ScoreTemplate t, String key) {
   final line = t.line(key);
