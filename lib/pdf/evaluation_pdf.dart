@@ -75,7 +75,7 @@ Future<Uint8List> buildEvaluationPdf(Evaluation e, AppSettings settings, {DateTi
   pw.Widget row(List<pw.Widget> cells, {PdfColor? fill}) => pw.Container(
         padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
         decoration: pw.BoxDecoration(color: fill, border: const pw.Border(bottom: pw.BorderSide(color: line, width: 0.5))),
-        child: pw.Row(textDirection: pw.TextDirection.rtl, children: cells),
+        child: pw.Row(children: cells.reversed.toList()),
       );
 
   final rating = e.rating(settings.ratings);
@@ -138,11 +138,11 @@ Future<Uint8List> buildEvaluationPdf(Evaluation e, AppSettings settings, {DateTi
   body.add(pw.Container(
     padding: const pw.EdgeInsets.all(8),
     decoration: pw.BoxDecoration(border: pw.Border.all(color: accent, width: 1), borderRadius: pw.BorderRadius.circular(4)),
-    child: pw.Row(textDirection: pw.TextDirection.rtl, mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
+    child: pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
       pw.Text('الإجمالي: ${e.managerTotal} / ${e.maxTotal}', style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
       pw.Text('النسبة: ${_pct(e.percent)}', style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
       pw.Text('التقدير: ${rating.isEmpty ? '-' : rating}', style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
-    ]),
+    ].reversed.toList()),
   ));
   body.add(pw.SizedBox(height: 4));
   body.add(pw.Text('ممتاز 95 فأكثر · جيد 85 إلى أقل من 95 · متوسط 75 إلى أقل من 85 · ضعيف أقل من 75', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700)));
@@ -162,11 +162,11 @@ Future<Uint8List> buildEvaluationPdf(Evaluation e, AppSettings settings, {DateTi
       );
 
   body.add(pw.SizedBox(height: 18));
-  body.add(pw.Row(textDirection: pw.TextDirection.rtl, crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+  body.add(pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
     signature('توقيع الموظف', e.employeeSignature, e.employeeSignedAt),
     pw.SizedBox(width: 24),
     signature('توقيع المدير المباشر', e.managerName, e.managerSignedAt),
-  ]));
+  ].reversed.toList()));
   if (!e.isSigned) {
     body.add(pw.SizedBox(height: 8));
     body.add(pw.Text('مسودة: لم يوقَّع التقييم بعد.', style: const pw.TextStyle(fontSize: 9, color: PdfColors.red700)));
@@ -177,10 +177,10 @@ Future<Uint8List> buildEvaluationPdf(Evaluation e, AppSettings settings, {DateTi
     pageFormat: PdfPageFormat.a4,
     margin: const pw.EdgeInsets.fromLTRB(28, 28, 28, 36),
     textDirection: pw.TextDirection.rtl,
-    footer: (ctx) => pw.Row(textDirection: pw.TextDirection.rtl, mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
+    footer: (ctx) => pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
       pw.Text('تاريخ الطباعة: $printed', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700)),
       pw.Text('صفحة ${ctx.pageNumber} / ${ctx.pagesCount}', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700)),
-    ]),
+    ].reversed.toList()),
     build: (ctx) => body,
   ));
   return doc.save();
