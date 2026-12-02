@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
+import '../alerts/alerts.dart';
 import '../ids.dart';
 import '../models/audit.dart';
 import '../models/employee.dart';
@@ -179,6 +180,17 @@ class Store extends ChangeNotifier {
     data.settings = s;
     _audit('تعديل الإعدادات', 'أوزان النموذج أو التقديرات');
     await _persist();
+  }
+
+  /// Saves the alert day limits. Returns why they were refused, or null when saved
+  /// (the old limits stay as they were on a refusal).
+  Future<String?> saveAlertRules(AlertRules rules) async {
+    final bad = AlertRules.check(rules.offerDays) ?? AlertRules.check(rules.accountDays);
+    if (bad != null) return bad;
+    data.settings.alertRules = rules;
+    _audit('تعديل حدود التنبيهات', 'عروض ${rules.offerDays.join('/')} حسابات ${rules.accountDays.join('/')}');
+    await _persist();
+    return null;
   }
 
   String exportJson() => const JsonEncoder.withIndent('  ').convert(data.toJson());

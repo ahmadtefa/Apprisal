@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../alerts/alerts.dart';
 import '../data/store.dart';
 import '../design.dart';
 import '../models/evaluation.dart';
@@ -33,6 +34,7 @@ class RankingScreen extends StatelessWidget {
           );
         }
         final best = list.first.managerTotal == 0 ? 1 : list.first.managerTotal;
+        final ranks = competitionRanks([for (final e in list) e.managerTotal]);
         return ListView(
           padding: const EdgeInsets.only(top: T.s3, bottom: T.s6),
           children: [
@@ -40,7 +42,7 @@ class RankingScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(T.s4, 0, T.s4, T.s2),
               child: Text('ترتيب ${kQuarters[quarter - 1]} $year', style: Theme.of(context).textTheme.titleMedium),
             ),
-            for (var i = 0; i < list.length; i++) _row(context, list[i], i + 1, best),
+            for (var i = 0; i < list.length; i++) _row(context, list[i], ranks[i], best),
           ],
         );
       },

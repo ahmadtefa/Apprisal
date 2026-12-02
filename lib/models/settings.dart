@@ -1,3 +1,4 @@
+import '../alerts/alerts.dart';
 import 'template.dart';
 
 /// One rating band: from [minPercent] up, the evaluation reads [label].
@@ -22,6 +23,7 @@ class AppSettings {
     this.allowReopen = false,
     this.reopenPinHash = '',
     this.managerName = '',
+    this.alertRules = const AlertRules(),
   });
 
   ScoreTemplate template;
@@ -33,6 +35,7 @@ class AppSettings {
   /// SHA-256 of the reopen PIN. Empty means no PIN was set, so reopening is refused.
   String reopenPinHash;
   String managerName;
+  AlertRules alertRules;
 
   AppSettings copy() => AppSettings(
         template: template,
@@ -40,6 +43,7 @@ class AppSettings {
         allowReopen: allowReopen,
         reopenPinHash: reopenPinHash,
         managerName: managerName,
+        alertRules: alertRules,
       );
 
   Map<String, dynamic> toJson() => {
@@ -48,6 +52,7 @@ class AppSettings {
         'allowReopen': allowReopen,
         'reopenPinHash': reopenPinHash,
         'managerName': managerName,
+        'alertRules': alertRules.toJson(),
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
@@ -60,6 +65,7 @@ class AppSettings {
         allowReopen: j['allowReopen'] == true,
         reopenPinHash: '${j['reopenPinHash'] ?? ''}',
         managerName: '${j['managerName'] ?? ''}',
+        alertRules: AlertRules.fromJson(j['alertRules'] is Map ? (j['alertRules'] as Map).cast<String, dynamic>() : null),
       );
 
   /// 95-100 ممتاز، 85-94 جيد، 75-84 متوسط، أقل من 75 ضعيف.

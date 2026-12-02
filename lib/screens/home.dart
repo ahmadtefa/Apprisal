@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/store.dart';
 import '../design.dart';
+import 'alerts_screen.dart';
 import 'employees_screen.dart';
 import 'evaluations_screen.dart';
 import 'ranking_screen.dart';
@@ -27,7 +28,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return DefaultTabController(
-      length: 5,
+      length: 6,
       child: Scaffold(
         appBar: AppBar(
           titleSpacing: T.s4,
@@ -57,6 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Tab(text: 'التقييمات'),
               Tab(text: 'المندوبون'),
               Tab(text: 'الترتيب'),
+              Tab(text: 'التنبيهات'),
               Tab(text: 'الشيتات'),
               Tab(text: 'الإعدادات'),
             ],
@@ -75,6 +77,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             EmployeesScreen(store: widget.store),
             RankingScreen(store: widget.store, year: _year, quarter: _quarter),
+            AlertsScreen(store: widget.store),
             SheetsScreen(store: widget.store),
             SettingsScreen(store: widget.store),
           ],
