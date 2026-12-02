@@ -105,7 +105,7 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
               PopupMenuItem(value: 'xlsx', child: Text('تصدير Excel')),
             ],
           ),
-          if (!_locked)
+          if (!_locked && widget.store.isManager)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: FilledButton.icon(
@@ -114,7 +114,7 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
                 label: const Text('توقيع'),
               ),
             ),
-          if (_locked)
+          if (_locked && widget.store.isManager)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: FilledButton.tonalIcon(

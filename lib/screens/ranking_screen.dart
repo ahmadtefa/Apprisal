@@ -48,13 +48,13 @@ class RankingScreen extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(child: Text('ترتيب ${kQuarters[quarter - 1]} $year', style: Theme.of(context).textTheme.titleMedium)),
-                  TextButton.icon(
+                  if (store.isManager) TextButton.icon(
                     key: const Key('ranking-export-pdf'),
                     onPressed: () => _export(context, list, 'pdf'),
                     icon: const Icon(Icons.picture_as_pdf_outlined),
                     label: Text(context.t('ranking.exportPdf')),
                   ),
-                  TextButton.icon(
+                  if (store.isManager) TextButton.icon(
                     key: const Key('ranking-export-xlsx'),
                     onPressed: () => _export(context, list, 'xlsx'),
                     icon: const Icon(Icons.table_chart_outlined),
@@ -63,8 +63,10 @@ class RankingScreen extends StatelessWidget {
                 ],
               ),
             ),
-            for (var i = 0; i < list.length; i++) _row(context, list[i], ranks[i], best),
-            for (final name in _unrated(list))
+            for (var i = 0; i < list.length; i++)
+              if (store.isManager || list[i].employeeId == store.session?.repId) _row(context, list[i], ranks[i], best),
+            if (store.isManager)
+              for (final name in _unrated(list))
               Card(
                 child: ListTile(
                   leading: const CircleAvatar(child: Text('-')),

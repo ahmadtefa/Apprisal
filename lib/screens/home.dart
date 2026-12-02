@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/store.dart';
 import '../design.dart';
+import '../i18n.dart';
 import 'alerts_screen.dart';
 import 'employees_screen.dart';
 import 'evaluations_screen.dart';
@@ -27,11 +28,41 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final manager = widget.store.isManager;
+    final repId = widget.store.session?.repId;
+    final tabs = <(String, Widget)>[
+      (
+        context.t('tab.evaluations'),
+        EvaluationsScreen(
+          store: widget.store,
+          year: _year,
+          quarter: _quarter,
+          onPeriodChanged: (y, q) => setState(() {
+            _year = y;
+            _quarter = q;
+          }),
+        )
+      ),
+      if (manager) (context.t('tab.employees'), EmployeesScreen(store: widget.store)),
+      (context.t('tab.ranking'), RankingScreen(store: widget.store, year: _year, quarter: _quarter)),
+      (context.t('tab.alerts'), AlertsScreen(store: widget.store, repId: manager ? null : repId)),
+      (context.t('tab.sheets'), SheetsScreen(store: widget.store)),
+      if (manager) (context.t('tab.settings'), SettingsScreen(store: widget.store)),
+    ];
     return DefaultTabController(
-      length: 6,
+      length: tabs.length,
       child: Scaffold(
         appBar: AppBar(
           titleSpacing: T.s4,
+          actions: [
+            if (widget.store.gateRequired)
+              IconButton(
+                key: const Key('logout'),
+                tooltip: context.t('login.logout'),
+                icon: const Icon(Icons.logout),
+                onPressed: widget.store.logout,
+              ),
+          ],
           title: Row(
             children: [
               Container(
@@ -46,42 +77,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text('Apprisal', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
-                  Text('تقييم أداء مندوبي المبيعات', style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
+                  Text(context.t('app.tagline'), style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
                 ],
               ),
             ],
           ),
-          bottom: const TabBar(
+          bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
-            tabs: [
-              Tab(text: 'التقييمات'),
-              Tab(text: 'المندوبون'),
-              Tab(text: 'الترتيب'),
-              Tab(text: 'التنبيهات'),
-              Tab(text: 'الشيتات'),
-              Tab(text: 'الإعدادات'),
-            ],
+            tabs: [for (final t in tabs) Tab(text: t.$1)],
           ),
         ),
-        body: TabBarView(
-          children: [
-            EvaluationsScreen(
-              store: widget.store,
-              year: _year,
-              quarter: _quarter,
-              onPeriodChanged: (y, q) => setState(() {
-                _year = y;
-                _quarter = q;
-              }),
-            ),
-            EmployeesScreen(store: widget.store),
-            RankingScreen(store: widget.store, year: _year, quarter: _quarter),
-            AlertsScreen(store: widget.store),
-            SheetsScreen(store: widget.store),
-            SettingsScreen(store: widget.store),
-          ],
-        ),
+        body: TabBarView(children: [for (final t in tabs) t.$2]),
       ),
     );
   }

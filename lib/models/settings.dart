@@ -1,4 +1,5 @@
 import '../alerts/alerts.dart';
+import '../security/pin.dart';
 import 'template.dart';
 
 /// One rating band: from [minPercent] up, the evaluation reads [label].
@@ -24,7 +25,8 @@ class AppSettings {
     this.reopenPinHash = '',
     this.managerName = '',
     this.alertRules = const AlertRules(),
-  });
+    PinSlot? managerPin,
+  }) : managerPin = managerPin ?? PinSlot();
 
   ScoreTemplate template;
   List<RatingBand> ratings;
@@ -37,6 +39,9 @@ class AppSettings {
   String managerName;
   AlertRules alertRules;
 
+  /// The manager's PIN. Never written to an export file.
+  PinSlot managerPin;
+
   AppSettings copy() => AppSettings(
         template: template,
         ratings: List<RatingBand>.from(ratings),
@@ -44,15 +49,17 @@ class AppSettings {
         reopenPinHash: reopenPinHash,
         managerName: managerName,
         alertRules: alertRules,
+        managerPin: managerPin,
       );
 
-  Map<String, dynamic> toJson() => {
+  Map<String, dynamic> toJson({bool withPin = true}) => {
         'template': template.toJson(),
         'ratings': [for (final r in ratings) r.toJson()],
         'allowReopen': allowReopen,
         'reopenPinHash': reopenPinHash,
         'managerName': managerName,
         'alertRules': alertRules.toJson(),
+        if (withPin) 'managerPin': managerPin.toJson(),
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
@@ -65,6 +72,7 @@ class AppSettings {
         allowReopen: j['allowReopen'] == true,
         reopenPinHash: '${j['reopenPinHash'] ?? ''}',
         managerName: '${j['managerName'] ?? ''}',
+        managerPin: PinSlot.fromJson(j['managerPin']),
         alertRules: AlertRules.fromJson(j['alertRules'] is Map ? (j['alertRules'] as Map).cast<String, dynamic>() : null),
       );
 

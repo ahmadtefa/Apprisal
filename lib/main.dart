@@ -6,6 +6,7 @@ import 'data/repository.dart';
 import 'data/store.dart';
 import 'design.dart';
 import 'screens/home.dart';
+import 'screens/login_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -56,7 +57,10 @@ class _ApprisalAppState extends State<ApprisalApp> {
               ),
             );
           }
-          return HomeScreen(store: _store);
+          return ListenableBuilder(
+            listenable: _store,
+            builder: (context, _) => _store.signedIn ? HomeScreen(store: _store) : LoginScreen(store: _store),
+          );
         },
       ),
     );

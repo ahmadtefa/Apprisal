@@ -60,11 +60,12 @@ class AppData {
     return list;
   }
 
-  Map<String, dynamic> toJson() => {
+  /// [forExport] leaves every PIN out: a file that moves between devices never carries one.
+  Map<String, dynamic> toJson({bool forExport = false}) => {
         'schemaVersion': schemaVersion,
-        'employees': [for (final e in employees) e.toJson()],
+        'employees': [for (final e in employees) e.toJson(withPin: !forExport)],
         'evaluations': [for (final e in evaluations) e.toJson()],
-        'settings': settings.toJson(),
+        'settings': settings.toJson(withPin: !forExport),
         'audit': [for (final a in audit) a.toJson()],
         'sheets': sheets.toJson(),
       };
@@ -128,6 +129,7 @@ MergeReport mergeInto(AppData target, AppData incoming) {
       target.employees.add(inc);
       report.addedEmployees++;
     } else if (inc.updatedAt.isAfter(target.employees[at].updatedAt)) {
+      inc.pin = target.employees[at].pin;
       target.employees[at] = inc;
       report.updatedEmployees++;
     } else {

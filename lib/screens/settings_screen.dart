@@ -6,8 +6,10 @@ import 'package:flutter/material.dart';
 import '../data/store.dart';
 import '../design.dart';
 import '../export/files.dart';
+import '../i18n.dart';
 import '../models/template.dart';
 import '../ui.dart';
+import 'pin_dialogs.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.store});
@@ -124,6 +126,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   decoration: const InputDecoration(labelText: 'اسم المدير المباشر'),
                 ),
               ],
+            ),
+          ),
+        ),
+        Card(
+          child: ListTile(
+            key: const Key('manager-pin'),
+            leading: const Icon(Icons.lock_outline),
+            title: Text(context.t('pin.managerTitle')),
+            subtitle: Text('${context.t(widget.store.settings.managerPin.isSet ? 'pin.status.set' : 'pin.status.none')}\n${context.t('pin.managerHint')}'),
+            isThreeLine: true,
+            trailing: FilledButton.tonal(
+              onPressed: () async {
+                await askNewPin(context, widget.store, title: context.t('pin.managerTitle'));
+                if (mounted) setState(() {});
+              },
+              child: Text(context.t(widget.store.settings.managerPin.isSet ? 'pin.change' : 'pin.set')),
             ),
           ),
         ),

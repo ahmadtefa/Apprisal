@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../data/store.dart';
+import '../i18n.dart';
 import '../models/employee.dart';
 import '../ui.dart';
 import 'history_screen.dart';
+import 'pin_dialogs.dart';
 
 class EmployeesScreen extends StatelessWidget {
   const EmployeesScreen({super.key, required this.store});
@@ -127,6 +129,8 @@ class _EmployeeTile extends StatelessWidget {
             if (employee.region.isNotEmpty) employee.region,
             if (employee.department.isNotEmpty) employee.department,
             '${evaluations.length} تقييم، $signed موقَّع',
+            if (employee.pin.isLocked(DateTime.now())) context.t('pin.status.locked') else if (employee.pin.isSet) context.t('pin.status.set') else context.t('pin.status.none'),
+            if (employee.pin.failedTotal > 0) fill(context.t('pin.failed'), {'n': '${employee.pin.failedTotal}'}),
           ].join(' · '),
           textDirection: TextDirection.rtl,
         ),
@@ -136,6 +140,11 @@ class _EmployeeTile extends StatelessWidget {
               onEdit();
             } else if (v == 'history') {
               await Navigator.of(context).push(MaterialPageRoute(builder: (_) => HistoryScreen(store: store, employee: employee)));
+            } else if (v == 'pin') {
+              await askNewPin(context, store, repId: employee.id, title: '${context.t('pin.set')}: ${employee.name}');
+            } else if (v == 'unlock') {
+              await store.unlockRep(employee.id);
+              if (context.mounted) toast(context, context.t('pin.unlocked'));
             } else if (v == 'active') {
               if (employee.active) {
                 final ok = await confirm(
@@ -153,6 +162,8 @@ class _EmployeeTile extends StatelessWidget {
           itemBuilder: (ctx) => [
             const PopupMenuItem(value: 'edit', child: Text('تعديل')),
             const PopupMenuItem(value: 'history', child: Text('سجل التقييمات')),
+            PopupMenuItem(value: 'pin', child: Text(employee.pin.isSet ? context.t('pin.change') : context.t('pin.set'))),
+            if (employee.pin.isLocked(DateTime.now())) PopupMenuItem(value: 'unlock', child: Text(context.t('pin.unlock'))),
             PopupMenuItem(value: 'active', child: Text(employee.active ? 'إيقاف' : 'تنشيط')),
           ],
         ),
