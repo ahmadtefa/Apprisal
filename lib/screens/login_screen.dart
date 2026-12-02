@@ -60,14 +60,14 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
+          constraints: BoxConstraints(maxWidth: 420),
           child: ListView(
             shrinkWrap: true,
-            padding: const EdgeInsets.all(T.s5),
+            padding: EdgeInsets.all(T.s5),
             children: [
               Align(alignment: AlignmentDirectional.centerEnd, child: LangButton(store: widget.store)),
               Text(context.t('login.title'), style: Theme.of(context).textTheme.headlineSmall),
-              const SizedBox(height: T.s4),
+              SizedBox(height: T.s4),
               SegmentedButton<bool>(
                 segments: [
                   ButtonSegment(value: true, label: Text(context.t('login.manager'))),
@@ -79,13 +79,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   _error = null;
                 }),
               ),
-              const SizedBox(height: T.s4),
+              SizedBox(height: T.s4),
               if (!_manager)
                 if (reps.isEmpty)
                   Text(context.t('login.err.noReps'))
                 else
                   DropdownButtonFormField<String>(
-                    key: const Key('login-rep'),
+                    key: Key('login-rep'),
                     initialValue: _repId,
                     decoration: InputDecoration(labelText: context.t('login.pickRep')),
                     items: [for (final e in reps) DropdownMenuItem(value: e.id, child: Text(e.name))],
@@ -93,7 +93,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
               const SizedBox(height: T.s3),
               TextField(
-                key: const Key('login-pin'),
+                key: Key('login-pin'),
                 controller: _pin,
                 obscureText: true,
                 keyboardType: TextInputType.number,
@@ -102,13 +102,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 onSubmitted: (_) => _enter(),
               ),
               if (_error != null) ...[
-                const SizedBox(height: T.s3),
+                SizedBox(height: T.s3),
                 Text(
                   context.t(_error == 'locked' ? 'login.err.locked' : _error == 'noPin' ? 'login.err.noPin' : 'login.err.wrong'),
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ],
-              const SizedBox(height: T.s4),
+              SizedBox(height: T.s4),
               FilledButton(key: const Key('login-enter'), onPressed: _busy ? null : _enter, child: Text(context.t('login.enter'))),
             ],
           ),

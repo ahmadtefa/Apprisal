@@ -23,13 +23,13 @@ class EmployeesScreen extends StatelessWidget {
         return Scaffold(
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => _edit(context, null),
-            icon: const Icon(Icons.person_add_alt_1),
+            icon: Icon(Icons.person_add_alt_1),
             label: Text(context.t('emp.new')),
           ),
           body: all.isEmpty
               ? _Empty(message: context.t('emp.empty'))
               : ListView(
-                  padding: const EdgeInsets.only(bottom: 96, top: 8),
+                  padding: EdgeInsets.only(bottom: 96, top: 8),
                   children: [
                     if (active.isNotEmpty) ...[
                       _SectionTitle(context.t('emp.active')),
@@ -63,13 +63,13 @@ class EmployeesScreen extends StatelessWidget {
               
               decoration: InputDecoration(labelText: context.t('emp.name')),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             TextField(
               controller: region,
               
               decoration: InputDecoration(labelText: context.t('emp.region')),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             TextField(
               controller: department,
               

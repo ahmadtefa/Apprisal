@@ -131,8 +131,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         Card(
           child: ListTile(
-            key: const Key('manager-pin'),
-            leading: const Icon(Icons.lock_outline),
+            key: Key('manager-pin'),
+            leading: Icon(Icons.lock_outline),
             title: Text(context.t('pin.managerTitle')),
             subtitle: Text('${context.t(widget.store.settings.managerPin.isSet ? 'pin.status.set' : 'pin.status.none')}\n${context.t('pin.managerHint')}'),
             isThreeLine: true,

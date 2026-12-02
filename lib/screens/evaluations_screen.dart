@@ -46,7 +46,7 @@ class EvaluationsScreen extends StatelessWidget {
                       body: context.t('evals.startBody'),
                       action: FilledButton.icon(
                         onPressed: () => DefaultTabController.of(context).animateTo(1),
-                        icon: const Icon(Icons.person_add_alt_1),
+                        icon: Icon(Icons.person_add_alt_1),
                         label: Text(context.t('evals.reps')),
                       ),
                     )
@@ -88,7 +88,7 @@ class _PeriodBar extends StatelessWidget {
               IconButton(
                 tooltip: context.t('evals.prevYear'),
                 onPressed: () => onChanged(year - 1, quarter),
-                icon: const Icon(Icons.chevron_right),
+                icon: Icon(Icons.chevron_right),
               ),
               Text('$year', style: Theme.of(context).textTheme.titleMedium),
               IconButton(
@@ -162,7 +162,7 @@ class _RepCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(employee.name, style: Theme.of(context).textTheme.titleSmall),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2),
                     Text(
                       [
                         if (employee.region.isNotEmpty) employee.region,
@@ -180,11 +180,11 @@ class _RepCard extends StatelessWidget {
                 children: [
                   if (last != null) ...[
                     Text('${last.managerTotal} / ${last.maxTotal}', style: Theme.of(context).textTheme.labelLarge),
-                    const SizedBox(height: 4),
+                    SizedBox(height: 4),
                     RatingBadge(label: rating, dense: true),
                   ] else
                     Text('—', style: Theme.of(context).textTheme.labelLarge),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   Text(
                     current == null ? context.t('evals.notStarted') : (signed ? context.t('common.signed') : context.t('common.draft')),
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(

@@ -41,23 +41,23 @@ class RankingScreen extends StatelessWidget {
         final best = list.first.managerTotal == 0 ? 1 : list.first.managerTotal;
         final ranks = competitionRanks([for (final e in list) e.managerTotal]);
         return ListView(
-          padding: const EdgeInsets.only(top: T.s3, bottom: T.s6),
+          padding: EdgeInsets.only(top: T.s3, bottom: T.s6),
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(T.s4, 0, T.s4, T.s2),
+              padding: EdgeInsets.fromLTRB(T.s4, 0, T.s4, T.s2),
               child: Row(
                 children: [
                   Expanded(child: Text(fill(context.t('rank.heading'), {'q': quarterName(context, quarter), 'y': '$year'}), style: Theme.of(context).textTheme.titleMedium)),
                   if (store.isManager) TextButton.icon(
-                    key: const Key('ranking-export-pdf'),
+                    key: Key('ranking-export-pdf'),
                     onPressed: () => _export(context, list, 'pdf'),
-                    icon: const Icon(Icons.picture_as_pdf_outlined),
+                    icon: Icon(Icons.picture_as_pdf_outlined),
                     label: Text(context.t('ranking.exportPdf')),
                   ),
                   if (store.isManager) TextButton.icon(
-                    key: const Key('ranking-export-xlsx'),
+                    key: Key('ranking-export-xlsx'),
                     onPressed: () => _export(context, list, 'xlsx'),
-                    icon: const Icon(Icons.table_chart_outlined),
+                    icon: Icon(Icons.table_chart_outlined),
                     label: Text(context.t('ranking.exportXlsx')),
                   ),
                 ],
@@ -69,7 +69,7 @@ class RankingScreen extends StatelessWidget {
               for (final name in _unrated(list))
               Card(
                 child: ListTile(
-                  leading: const CircleAvatar(child: Text('-')),
+                  leading: CircleAvatar(child: Text('-')),
                   title: Text(name),
                   trailing: Text(context.t('ranking.unrated')),
                 ),

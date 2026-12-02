@@ -33,7 +33,7 @@ class EvaluationSummary extends StatelessWidget {
     final rating = evaluation.rating(settings.ratings);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(T.s4),
+        padding: EdgeInsets.all(T.s4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -117,7 +117,7 @@ class EvaluationSummary extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: T.s5),
+                SizedBox(width: T.s5),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

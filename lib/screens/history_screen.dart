@@ -24,7 +24,7 @@ class HistoryScreen extends StatelessWidget {
         builder: (context, _) {
           final list = store.data.evaluationsOf(employee.id);
           if (list.isEmpty) {
-            return const EmptyState(
+            return EmptyState(
               icon: Icons.history,
               title: context.t('hist.empty'),
               body: context.t('hist.emptyBody'),
@@ -36,7 +36,7 @@ class HistoryScreen extends StatelessWidget {
             children: [
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(T.s4),
+                  padding: EdgeInsets.all(T.s4),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

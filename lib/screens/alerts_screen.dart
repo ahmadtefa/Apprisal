@@ -25,17 +25,17 @@ class AlertsScreen extends StatelessWidget {
         final alerts = buildAlerts(store.data.sheets, rules, DateTime.now(), repId: repId);
         final scheme = Theme.of(context).colorScheme;
         return ListView(
-          padding: const EdgeInsets.only(top: T.s3, bottom: T.s6),
+          padding: EdgeInsets.only(top: T.s3, bottom: T.s6),
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(T.s4, 0, T.s4, T.s2),
+              padding: EdgeInsets.fromLTRB(T.s4, 0, T.s4, T.s2),
               child: Row(
                 children: [
                   Expanded(child: Text(fill(context.t('alerts.total'), {'n': '${alerts.length}'}), style: Theme.of(context).textTheme.titleMedium)),
                   if (repId == null)
                     TextButton.icon(
                       onPressed: () => _editLimits(context, rules),
-                      icon: const Icon(Icons.tune),
+                      icon: Icon(Icons.tune),
                       label: Text(context.t('alerts.limits')),
                     ),
                 ],
@@ -79,7 +79,7 @@ class AlertsScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(controller: offer, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: context.t('alerts.offerLimits'))),
-            const SizedBox(height: T.s3),
+            SizedBox(height: T.s3),
             TextField(controller: account, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: context.t('alerts.accountLimits'))),
           ],
         ),

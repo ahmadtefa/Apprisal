@@ -59,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
             LangButton(store: widget.store),
             if (widget.store.gateRequired)
               IconButton(
-                key: const Key('logout'),
+                key: Key('logout'),
                 tooltip: context.t('login.logout'),
                 icon: const Icon(Icons.logout),
                 onPressed: widget.store.logout,
@@ -73,12 +73,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 decoration: BoxDecoration(color: scheme.primary, borderRadius: BorderRadius.circular(T.rSm)),
                 child: const Icon(Icons.assessment_outlined, size: 20, color: Colors.white),
               ),
-              const SizedBox(width: T.s3),
+              SizedBox(width: T.s3),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('Apprisal', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+                  Text('Apprisal', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
                   Text(context.t('app.tagline'), style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
                 ],
               ),
