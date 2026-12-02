@@ -598,7 +598,7 @@ class PercentLineTile extends StatelessWidget {
                 controller: inputCtl,
                 enabled: !locked,
                 label: 'المحقق',
-                width: 120,
+                width: 100,
                 onChanged: (v) {
                   entry.input = parseNumber(v);
                   onChanged();
@@ -609,7 +609,7 @@ class PercentLineTile extends StatelessWidget {
                 controller: targetCtl,
                 enabled: !locked,
                 label: 'المستهدف',
-                width: 120,
+                width: 100,
                 onChanged: (v) {
                   entry.target = parseNumber(v);
                   onChanged();
