@@ -290,14 +290,15 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10,
+              runSpacing: 4,
               children: [
                 Text('$total / ${_e.maxTotal}', style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(width: 10),
                 Text(fmtPercent(pct), style: Theme.of(context).textTheme.titleMedium?.copyWith(color: scheme.primary)),
-                const SizedBox(width: 10),
                 Chip(label: Text(rating.isEmpty ? '—' : rating)),
-                const Spacer(),
                 if (!_locked)
                   FilledButton.icon(
                     onPressed: _signOff,

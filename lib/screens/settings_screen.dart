@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../data/store.dart';
 import '../design.dart';
-import '../models/settings.dart';
 import '../models/template.dart';
 import '../ui.dart';
 

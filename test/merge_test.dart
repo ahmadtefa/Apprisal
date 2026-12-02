@@ -43,7 +43,6 @@ AppData dataWith({List<Employee> employees = const [], List<Evaluation> evaluati
     );
 
 void main() {
-  final t0 = DateTime(2026, 1, 1, 10);
   final t1 = DateTime(2026, 2, 1, 10);
   final t2 = DateTime(2026, 3, 1, 10);
 
