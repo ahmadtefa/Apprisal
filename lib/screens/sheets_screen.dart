@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../i18n.dart';
 
 import '../data/sheets_ops.dart';
 import '../data/store.dart';
@@ -48,7 +49,7 @@ class _SheetsScreenState extends State<SheetsScreen> {
           return const Center(
             child: Padding(
               padding: EdgeInsets.all(T.s5),
-              child: Text('ابدأ بإضافة مندوب من تبويب المندوبين، وبعدها تظهر شيتاته هنا.', textDirection: TextDirection.rtl),
+              child: Text(context.t('sh_none_rep')),
             ),
           );
         }
@@ -64,7 +65,7 @@ class _SheetsScreenState extends State<SheetsScreen> {
                       child: DropdownButtonFormField<String>(
                         key: const Key('sheets-rep'),
                         initialValue: rep.id,
-                        decoration: const InputDecoration(labelText: 'المندوب'),
+                        decoration: InputDecoration(labelText: context.t('sh_rep')),
                         items: [for (final e in reps) DropdownMenuItem(value: e.id, child: Text(e.name))],
                         onChanged: (v) => setState(() => _repId = v),
                       ),
@@ -73,18 +74,18 @@ class _SheetsScreenState extends State<SheetsScreen> {
                     PopupMenuButton<String>(
                       key: const Key('exchange-menu'),
                       icon: const Icon(Icons.swap_horiz),
-                      tooltip: 'ملف للمدير',
+                      tooltip: context.t('sh_file_mgr'),
                       onSelected: (v) {
                         if (v == 'send') sendExchangeFile(context, store, rep);
                         if (v == 'backup') sendExchangeFile(context, store, rep, backup: true);
                         if (v == 'upload') uploadExchangeFile(context, store);
                         if (v == 'legacy') uploadLegacyFile(context, store, rep);
                       },
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(value: 'send', child: Text('تصدير ملف للمدير (xlsx)')),
-                        PopupMenuItem(value: 'backup', child: Text('نسخة احتياطية كاملة (xlsx)')),
-                        PopupMenuItem(value: 'upload', child: Text('رفع ملف مندوب')),
-                        PopupMenuItem(value: 'legacy', child: Text('استيراد شيتات Excel الأصلية لهذا المندوب')),
+                      itemBuilder: (_) => [
+                        PopupMenuItem(value: 'send', child: Text(context.t('sh_send_x'))),
+                        PopupMenuItem(value: 'backup', child: Text(context.t('sh_backup_x'))),
+                        PopupMenuItem(value: 'upload', child: Text(context.t('sh_upload'))),
+                        PopupMenuItem(value: 'legacy', child: Text(context.t('sh_legacy'))),
                       ],
                     ),
                     const SizedBox(width: T.s3),
@@ -93,7 +94,7 @@ class _SheetsScreenState extends State<SheetsScreen> {
                       child: DropdownButtonFormField<int>(
                         key: const Key('sheets-year'),
                         initialValue: _year,
-                        decoration: const InputDecoration(labelText: 'السنة'),
+                        decoration: InputDecoration(labelText: context.t('sh_year')),
                         items: [for (var y = DateTime.now().year - 2; y <= DateTime.now().year + 1; y++) DropdownMenuItem(value: y, child: Text('$y'))],
                         onChanged: (v) => setState(() => _year = v ?? _year),
                       ),
@@ -104,7 +105,7 @@ class _SheetsScreenState extends State<SheetsScreen> {
               const TabBar(
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
-                tabs: [Tab(text: 'الخطة والتقرير'), Tab(text: 'التغطية'), Tab(text: 'الفرص'), Tab(text: 'القوائم')],
+                tabs: [Tab(text: context.t('sh_t_plan')), Tab(text: context.t('sh_t_cov')), Tab(text: context.t('sh_t_opp')), Tab(text: context.t('sh_t_lists'))],
               ),
               Expanded(
                 child: TabBarView(
@@ -131,9 +132,9 @@ Future<void> _export(BuildContext context, SheetTable table, Employee rep, Strin
     final saved = kind == 'pdf'
         ? await saveBytes('$base.pdf', await tablePdf(table, repName: rep.name, period: period), allowedExtensions: ['pdf'])
         : await saveBytes('$base.xlsx', tableXlsx(table), allowedExtensions: ['xlsx']);
-    if (saved != null) messenger.showSnackBar(const SnackBar(content: Text('تم حفظ الملف.')));
+    if (saved != null) messenger.showSnackBar(SnackBar(content: Text(context.t('ev_saved'))));
   } catch (_) {
-    messenger.showSnackBar(const SnackBar(content: Text('تعذر تصدير الملف. جرّب مرة ثانية.')));
+    messenger.showSnackBar(SnackBar(content: Text(context.t('ev_export_fail'))));
   }
 }
 
@@ -154,13 +155,13 @@ class _Bar extends StatelessWidget {
           FilledButton.icon(key: addKey, onPressed: onAdd, icon: const Icon(Icons.add), label: Text(addLabel)),
           const SizedBox(width: T.s3),
           PopupMenuButton<String>(
-            tooltip: 'تصدير',
+            tooltip: context.t('ev_export'),
             onSelected: onExport,
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'pdf', child: Text('تصدير PDF')),
-              PopupMenuItem(value: 'xlsx', child: Text('تصدير Excel')),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'pdf', child: Text(context.t('ev_exp_pdf'))),
+              PopupMenuItem(value: 'xlsx', child: Text(context.t('ev_exp_xlsx'))),
             ],
-            child: const Padding(padding: EdgeInsets.all(T.s2), child: Row(children: [Icon(Icons.ios_share), SizedBox(width: 6), Text('تصدير')])),
+            child: Padding(padding: EdgeInsets.all(T.s2), child: Row(children: [Icon(Icons.ios_share), SizedBox(width: 6), Text(context.t('ev_export'))])),
           ),
         ],
       ),
@@ -231,7 +232,7 @@ Widget _text(String label, TextEditingController c, {int lines = 1, TextInputTyp
       minLines: 1,
       maxLines: lines,
       keyboardType: type,
-      textDirection: TextDirection.rtl,
+      
       decoration: InputDecoration(labelText: label),
     );
 
@@ -256,7 +257,7 @@ class _AccountPick extends StatelessWidget {
             key: const Key('account-pick'),
             initialValue: ids.contains(value) ? value : '',
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'الحساب'),
+            decoration: InputDecoration(labelText: context.t('sh_account')),
             items: [
               const DropdownMenuItem(value: '', child: Text('-')),
               for (final a in accounts) DropdownMenuItem(value: a.id, child: Text(a.name, overflow: TextOverflow.ellipsis)),
@@ -266,18 +267,18 @@ class _AccountPick extends StatelessWidget {
         ),
         IconButton(
           key: const Key('account-add'),
-          tooltip: 'حساب جديد',
+          tooltip: context.t('sh_new_acc'),
           icon: const Icon(Icons.add_business_outlined),
           onPressed: () async {
             final c = TextEditingController();
             final name = await showDialog<String>(
               context: context,
               builder: (ctx) => AlertDialog(
-                title: const Text('حساب جديد', textDirection: TextDirection.rtl),
-                content: TextField(key: const Key('account-new-name'), controller: c, autofocus: true, textDirection: TextDirection.rtl, decoration: const InputDecoration(labelText: 'اسم المستشفى أو المركز')),
+                title: Text(context.t('sh_new_acc')),
+                content: TextField(key: Key('account-new-name'), controller: c, autofocus: true,  decoration: InputDecoration(labelText: context.t('sh_hosp'))),
                 actions: [
-                  TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
-                  FilledButton(key: const Key('account-new-ok'), onPressed: () => Navigator.pop(ctx, c.text), child: const Text('إضافة')),
+                  TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.t('ev_cancel'))),
+                  FilledButton(key: Key('account-new-ok'), onPressed: () => Navigator.pop(ctx, c.text), child: Text(context.t('sh_add'))),
                 ],
               ),
             );
@@ -310,7 +311,7 @@ class _VisitsTab extends StatelessWidget {
       children: [
         _Bar(
           addKey: const Key('visit-add'),
-          addLabel: 'زيارة جديدة',
+          addLabel: context.t('sh_new_visit'),
           onAdd: () => _edit(context, null),
           onExport: (k) => _export(context, visitsTable(store, rep.id, year: year), rep, '$year', k),
         ),
@@ -318,25 +319,25 @@ class _VisitsTab extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: T.s4),
           child: Align(
             alignment: AlignmentDirectional.centerStart,
-            child: Text('المخطط $planned · تمت $done · لم تتم $notDone', style: Theme.of(context).textTheme.bodySmall),
+            child: Text(fill(context.t('sh_plan_done'), {'p': '$planned', 'd': '$done', 'n': '$notDone'}), style: Theme.of(context).textTheme.bodySmall),
           ),
         ),
         Expanded(
           child: visits.isEmpty
-              ? const Center(child: Text('مفيش زيارات في السنة دي.', textDirection: TextDirection.rtl))
+              ? Center(child: Text(context.t('sh_no_visits')))
               : ListView.builder(
                   itemCount: visits.length,
                   itemBuilder: (context, i) {
                     final v = visits[i];
-                    final status = v.done == null ? 'لم تُسجَّل النتيجة' : (v.done! ? 'تمت' : 'لم تتم');
+                    final status = v.done == null ? context.t('sh_no_result') : (v.done! ? context.t('sh_done') : context.t('sh_notdone'));
                     return ListTile(
                       key: Key('visit-${v.id}'),
-                      title: Text(store.sheets.accountName(v.accountId), textDirection: TextDirection.rtl),
-                      subtitle: Text('${fmtDay(v.date)} · ${v.objective.isEmpty ? '-' : v.objective} · $status', textDirection: TextDirection.rtl),
+                      title: Text(store.sheets.accountName(v.accountId)),
+                      subtitle: Text('${fmtDay(v.date)} · ${v.objective.isEmpty ? '-' : v.objective} · $status'),
                       trailing: IconButton(
                         icon: const Icon(Icons.delete_outline),
                         onPressed: () async {
-                          if (await confirm(context, title: 'حذف الزيارة', body: 'الزيارة هتتخفي من القائمة وتفضل في السجل.', ok: 'حذف', danger: true)) {
+                          if (await confirm(context, title: context.t('sh_del_visit'), body: context.t('sh_del_visit_b'), ok: context.t('sh_delete'), danger: true)) {
                             await store.deleteVisit(v);
                           }
                         },
@@ -372,33 +373,33 @@ class _VisitsTab extends StatelessWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
-          title: Text(existing == null ? 'زيارة جديدة' : 'تعديل الزيارة', textDirection: TextDirection.rtl),
+          title: Text(existing == null ? context.t('sh_new_visit') : context.t('sh_edit_visit')),
           content: SizedBox(
             width: 440,
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _DateField(itemKey: const Key('visit-date'), label: 'التاريخ', value: date, onChanged: (d) => setS(() => date = d ?? date)),
+                  _DateField(itemKey: Key('visit-date'), label: context.t('sh_date'), value: date, onChanged: (d) => setS(() => date = d ?? date)),
                   const SizedBox(height: T.s3),
                   _AccountPick(store: store, repId: rep.id, value: accountId, onChanged: (id) => setS(() => accountId = id)),
                   const SizedBox(height: T.s3),
-                  _text('اسم العميل', customer, key: const Key('visit-customer')),
+                  _text(context.t('sh_customer'), customer, key: Key('visit-customer')),
                   const SizedBox(height: T.s3),
-                  _Pick(label: 'التخصص', value: speciality, items: lk.specialities, onChanged: (x) => setS(() => speciality = x)),
+                  _Pick(label: context.t('sh_spec'), value: speciality, items: lk.specialities, onChanged: (x) => setS(() => speciality = x)),
                   const SizedBox(height: T.s3),
                   _Pick(label: 'AM / PM', value: time, items: const ['AM', 'PM'], onChanged: (x) => setS(() => time = x)),
                   const SizedBox(height: T.s3),
-                  _Pick(label: 'المنتج المخطط', value: planProduct, items: lk.products, onChanged: (x) => setS(() => planProduct = x)),
+                  _Pick(label: context.t('sh_plan_prod'), value: planProduct, items: lk.products, onChanged: (x) => setS(() => planProduct = x)),
                   const SizedBox(height: T.s3),
-                  _Pick(itemKey: const Key('visit-objective'), label: 'هدف الزيارة', value: objective, items: lk.objectives, onChanged: (x) => setS(() => objective = x)),
+                  _Pick(itemKey: Key('visit-objective'), label: context.t('sh_objective'), value: objective, items: lk.objectives, onChanged: (x) => setS(() => objective = x)),
                   const SizedBox(height: T.s3),
                   DropdownButtonFormField<String>(
                     key: const Key('visit-done'),
                     initialValue: done == null ? '' : (done! ? 'YES' : 'NO'),
-                    decoration: const InputDecoration(labelText: 'تمت الزيارة؟'),
-                    items: const [
-                      DropdownMenuItem(value: '', child: Text('لم تُسجَّل النتيجة')),
+                    decoration: InputDecoration(labelText: context.t('sh_was_done')),
+                    items: [
+                      DropdownMenuItem(value: '', child: Text(context.t('sh_no_result'))),
                       DropdownMenuItem(value: 'YES', child: Text('YES')),
                       DropdownMenuItem(value: 'NO', child: Text('NO')),
                     ],
@@ -406,26 +407,26 @@ class _VisitsTab extends StatelessWidget {
                   ),
                   if (done == false) ...[
                     const SizedBox(height: T.s3),
-                    _text('سبب عدم الإتمام', reason, key: const Key('visit-reason')),
+                    _text(context.t('sh_reason'), reason, key: Key('visit-reason')),
                   ],
                   const SizedBox(height: T.s3),
-                  _Pick(label: 'المنتج اللي اتناقش', value: discussed, items: lk.products, onChanged: (x) => setS(() => discussed = x)),
+                  _Pick(label: context.t('sh_discussed'), value: discussed, items: lk.products, onChanged: (x) => setS(() => discussed = x)),
                   const SizedBox(height: T.s3),
-                  _text('ما تم الاتفاق عليه', agreed, lines: 3),
+                  _text(context.t('sh_agreed'), agreed, lines: 3),
                   const SizedBox(height: T.s3),
-                  _DateField(label: 'الزيارة القادمة', value: next, onChanged: (d) => setS(() => next = d)),
+                  _DateField(label: context.t('sh_next'), value: next, onChanged: (d) => setS(() => next = d)),
                   const SizedBox(height: T.s3),
-                  _text('ملاحظة الزيارة القادمة', nextNote, lines: 2),
+                  _text(context.t('sh_next_note'), nextNote, lines: 2),
                   if (error != null) ...[
                     const SizedBox(height: T.s3),
-                    Text(error!, style: TextStyle(color: Theme.of(ctx).colorScheme.error), textDirection: TextDirection.rtl),
+                    Text(error!, style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
                   ],
                 ],
               ),
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.t('ev_cancel'))),
             FilledButton(
               key: const Key('visit-save'),
               onPressed: () async {
@@ -450,7 +451,7 @@ class _VisitsTab extends StatelessWidget {
                   setS(() => error = err);
                 }
               },
-              child: const Text('حفظ'),
+              child: Text(context.t('sh_save')),
             ),
           ],
         ),
@@ -475,13 +476,13 @@ class _CoverageTab extends StatelessWidget {
       children: [
         _Bar(
           addKey: const Key('coverage-add'),
-          addLabel: 'حساب في الخطة',
+          addLabel: context.t('sh_add_acc'),
           onAdd: () => _add(context),
           onExport: (k) => _export(context, coverageTable(store, rep.id, year), rep, '$year', k),
         ),
         Expanded(
           child: rows.isEmpty
-              ? const Center(child: Text('مفيش حسابات في خطة التغطية.', textDirection: TextDirection.rtl))
+              ? Center(child: Text(context.t('sh_no_cov')))
               : ListView.builder(
                   itemCount: rows.length,
                   itemBuilder: (context, i) {
@@ -493,12 +494,12 @@ class _CoverageTab extends StatelessWidget {
                         .length;
                     return ListTile(
                       key: Key('coverage-${c.id}'),
-                      title: Text(store.sheets.accountName(c.accountId), textDirection: TextDirection.rtl),
-                      subtitle: Text('المخطط $planned · المنفذ $doneCount', textDirection: TextDirection.rtl),
+                      title: Text(store.sheets.accountName(c.accountId)),
+                      subtitle: Text(fill(context.t('sh_plan_exec'), {'p': '$planned', 'd': '$doneCount'})),
                       trailing: IconButton(
                         icon: const Icon(Icons.delete_outline),
                         onPressed: () async {
-                          if (await confirm(context, title: 'حذف من الخطة', body: 'الحساب هيتشال من خطة التغطية بس.', ok: 'حذف', danger: true)) {
+                          if (await confirm(context, title: context.t('sh_del_plan'), body: context.t('sh_del_plan_b'), ok: context.t('sh_delete'), danger: true)) {
                             await store.deleteCoverage(c);
                           }
                         },
@@ -518,10 +519,10 @@ class _CoverageTab extends StatelessWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
-          title: const Text('حساب في الخطة', textDirection: TextDirection.rtl),
+          title: Text(context.t('sh_add_acc')),
           content: SizedBox(width: 400, child: _AccountPick(store: store, repId: rep.id, value: accountId, onChanged: (id) => setS(() => accountId = id))),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.t('ev_cancel'))),
             FilledButton(
               key: const Key('coverage-next'),
               onPressed: accountId.isEmpty
@@ -531,7 +532,7 @@ class _CoverageTab extends StatelessWidget {
                       if (ctx.mounted) Navigator.pop(ctx);
                       if (context.mounted) await _edit(context, c);
                     },
-              child: const Text('التالي'),
+              child: Text(context.t('sh_next_btn')),
             ),
           ],
         ),
@@ -551,7 +552,7 @@ class _CoverageTab extends StatelessWidget {
             total += parseIntValue(t.text) ?? 0;
           }
           return AlertDialog(
-            title: Text(store.sheets.accountName(c.accountId), textDirection: TextDirection.rtl),
+            title: Text(store.sheets.accountName(c.accountId)),
             content: SizedBox(
               width: 420,
               child: SingleChildScrollView(
@@ -573,14 +574,14 @@ class _CoverageTab extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: T.s3),
-                    Text('الإجمالي: $total', style: Theme.of(ctx).textTheme.titleSmall),
-                    if (error != null) Text(error!, style: TextStyle(color: Theme.of(ctx).colorScheme.error), textDirection: TextDirection.rtl),
+                    Text(fill(context.t('sh_total'), {'n': '$total'}), style: Theme.of(ctx).textTheme.titleSmall),
+                    if (error != null) Text(error!, style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
                   ],
                 ),
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+              TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.t('ev_cancel'))),
               FilledButton(
                 key: const Key('coverage-save'),
                 onPressed: () async {
@@ -594,7 +595,7 @@ class _CoverageTab extends StatelessWidget {
                     setS(() => error = err);
                   }
                 },
-                child: const Text('حفظ'),
+                child: Text(context.t('sh_save')),
               ),
             ],
           );
@@ -622,7 +623,7 @@ class _FunnelTab extends StatelessWidget {
       children: [
         _Bar(
           addKey: const Key('opp-add'),
-          addLabel: 'فرصة جديدة',
+          addLabel: context.t('sh_new_opp'),
           onAdd: () => _edit(context, null),
           onExport: (k) => _export(context, funnelTable(store, rep.id), rep, '$year', k),
         ),
@@ -630,24 +631,24 @@ class _FunnelTab extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: T.s4),
           child: Align(
             alignment: AlignmentDirectional.centerStart,
-            child: Text('المتوقع ${expected.round()} ج.م · الفعلي ${actual.round()} ج.م', style: Theme.of(context).textTheme.bodySmall),
+            child: Text(fill(context.t('sh_exp_act'), {'e': '${expected.round()}', 'a': '${actual.round()}'}), style: Theme.of(context).textTheme.bodySmall),
           ),
         ),
         Expanded(
           child: opps.isEmpty
-              ? const Center(child: Text('مفيش فرص مسجلة.', textDirection: TextDirection.rtl))
+              ? Center(child: Text(context.t('sh_no_opp')))
               : ListView.builder(
                   itemCount: opps.length,
                   itemBuilder: (context, i) {
                     final o = opps[i];
                     return ListTile(
                       key: Key('opp-${o.id}'),
-                      title: Text(store.sheets.accountName(o.accountId), textDirection: TextDirection.rtl),
-                      subtitle: Text('${o.items.isEmpty ? '-' : o.items} · المتوقع ${o.expectedAmount.round()} · ${o.offer ? 'تم تقديم عرض' : 'بدون عرض'}', textDirection: TextDirection.rtl),
+                      title: Text(store.sheets.accountName(o.accountId)),
+                      subtitle: Text(fill(context.t('sh_opp_sub'), {'items': o.items.isEmpty ? '-' : o.items, 'e': '${o.expectedAmount.round()}', 'o': o.offer ? context.t('sh_offer_yes') : context.t('sh_offer_no')})),
                       trailing: IconButton(
                         icon: const Icon(Icons.delete_outline),
                         onPressed: () async {
-                          if (await confirm(context, title: 'حذف الفرصة', body: 'الفرصة هتتخفي من القائمة وتفضل في السجل.', ok: 'حذف', danger: true)) {
+                          if (await confirm(context, title: context.t('sh_del_opp'), body: context.t('sh_del_opp_b'), ok: context.t('sh_delete'), danger: true)) {
                             await store.deleteOpportunity(o);
                           }
                         },
@@ -681,7 +682,7 @@ class _FunnelTab extends StatelessWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
-          title: Text(existing == null ? 'فرصة جديدة' : 'تعديل الفرصة', textDirection: TextDirection.rtl),
+          title: Text(existing == null ? context.t('sh_new_opp') : context.t('sh_edit_opp')),
           content: SizedBox(
             width: 440,
             child: SingleChildScrollView(
@@ -690,30 +691,30 @@ class _FunnelTab extends StatelessWidget {
                 children: [
                   _AccountPick(store: store, repId: rep.id, value: accountId, onChanged: (id) => setS(() => accountId = id)),
                   const SizedBox(height: T.s3),
-                  _text('اسم المسؤول', customer),
+                  _text(context.t('sh_contact'), customer),
                   const SizedBox(height: T.s3),
-                  _Pick(label: 'تخصصه', value: speciality, items: lk.specialities, onChanged: (x) => setS(() => speciality = x)),
+                  _Pick(label: context.t('sh_his_spec'), value: speciality, items: lk.specialities, onChanged: (x) => setS(() => speciality = x)),
                   const SizedBox(height: T.s3),
-                  _text('رقم الموبايل', mobile, type: TextInputType.phone),
+                  _text(context.t('sh_mobile'), mobile, type: TextInputType.phone),
                   const SizedBox(height: T.s3),
-                  _text('الأصناف المقدمة', items, lines: 2, key: const Key('opp-items')),
+                  _text(context.t('sh_items'), items, lines: 2, key: Key('opp-items')),
                   const SizedBox(height: T.s3),
                   SwitchListTile(
                     key: const Key('opp-offer'),
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('تم تقديم عرض رسمي'),
+                    title: Text(context.t('sh_offer_formal')),
                     value: offer,
                     onChanged: (x) => setS(() => offer = x),
                   ),
-                  if (offer) _DateField(label: 'تاريخ العرض', value: offerDate, onChanged: (d) => setS(() => offerDate = d)),
+                  if (offer) _DateField(label: context.t('sh_offer_date'), value: offerDate, onChanged: (d) => setS(() => offerDate = d)),
                   const SizedBox(height: T.s3),
-                  _text('الوضع الحالي', status, lines: 2),
+                  _text(context.t('sh_status'), status, lines: 2),
                   const SizedBox(height: T.s3),
-                  NumberField(key: const Key('opp-expected'), controller: expected, label: 'المبلغ المتوقع (ج.م)', width: 440),
+                  NumberField(key: Key('opp-expected'), controller: expected, label: context.t('sh_exp_amt'), width: 440),
                   const SizedBox(height: T.s3),
                   DropdownButtonFormField<int>(
                     initialValue: month,
-                    decoration: const InputDecoration(labelText: 'شهر الإقفال المتوقع'),
+                    decoration: InputDecoration(labelText: context.t('sh_close_m')),
                     items: [
                       const DropdownMenuItem(value: 0, child: Text('-')),
                       for (var i = 0; i < 12; i++) DropdownMenuItem(value: i + 1, child: Text(kMonthNames[i])),
@@ -721,19 +722,19 @@ class _FunnelTab extends StatelessWidget {
                     onChanged: (x) => setS(() => month = x ?? 0),
                   ),
                   const SizedBox(height: T.s3),
-                  NumberField(controller: actual, label: 'المبلغ الفعلي (ج.م)', width: 440),
+                  NumberField(controller: actual, label: context.t('sh_act_amt'), width: 440),
                   const SizedBox(height: T.s3),
-                  _DateField(label: 'تاريخ الفعلي', value: actualDate, onChanged: (d) => setS(() => actualDate = d)),
+                  _DateField(label: context.t('sh_act_date'), value: actualDate, onChanged: (d) => setS(() => actualDate = d)),
                   if (error != null) ...[
                     const SizedBox(height: T.s3),
-                    Text(error!, style: TextStyle(color: Theme.of(ctx).colorScheme.error), textDirection: TextDirection.rtl),
+                    Text(error!, style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
                   ],
                 ],
               ),
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.t('ev_cancel'))),
             FilledButton(
               key: const Key('opp-save'),
               onPressed: () async {
@@ -757,7 +758,7 @@ class _FunnelTab extends StatelessWidget {
                   setS(() => error = err);
                 }
               },
-              child: const Text('حفظ'),
+              child: Text(context.t('sh_save')),
             ),
           ],
         ),
@@ -779,11 +780,11 @@ class _ListsTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(T.s3),
       children: [
-        _ListCard(store: store, title: 'المنتجات', list: lk.products, keyName: 'products'),
-        _ListCard(store: store, title: 'التخصصات', list: lk.specialities, keyName: 'specialities'),
-        _ListCard(store: store, title: 'أهداف الزيارة', list: lk.objectives, keyName: 'objectives'),
-        _ListCard(store: store, title: 'أنواع الحسابات', list: lk.accountTypes, keyName: 'types'),
-        _ListCard(store: store, title: 'المناطق', list: lk.areas, keyName: 'areas'),
+        _ListCard(store: store, title: context.t('sh_products'), list: lk.products, keyName: 'products'),
+        _ListCard(store: store, title: context.t('sh_specs'), list: lk.specialities, keyName: 'specialities'),
+        _ListCard(store: store, title: context.t('sh_objs'), list: lk.objectives, keyName: 'objectives'),
+        _ListCard(store: store, title: context.t('sh_types'), list: lk.accountTypes, keyName: 'types'),
+        _ListCard(store: store, title: context.t('sh_areas'), list: lk.areas, keyName: 'areas'),
       ],
     );
   }
@@ -802,28 +803,28 @@ class _ListCard extends StatelessWidget {
     return Card(
       child: ExpansionTile(
         key: Key('list-$keyName'),
-        title: Text('$title (${list.length})', textDirection: TextDirection.rtl),
+        title: Text('$title (${list.length})'),
         children: [
           for (final v in list)
             ListTile(
               dense: true,
-              title: Text(v, textDirection: TextDirection.rtl),
+              title: Text(v),
               trailing: IconButton(icon: const Icon(Icons.close), onPressed: () => store.removeLookup(list, v)),
             ),
           ListTile(
             key: Key('list-$keyName-add'),
             leading: const Icon(Icons.add),
-            title: const Text('إضافة'),
+            title: Text(context.t('sh_add')),
             onTap: () async {
               final c = TextEditingController();
               final value = await showDialog<String>(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  title: Text(title, textDirection: TextDirection.rtl),
-                  content: TextField(key: Key('list-$keyName-field'), controller: c, autofocus: true, textDirection: TextDirection.rtl),
+                  title: Text(title),
+                  content: TextField(key: Key('list-$keyName-field'), controller: c, autofocus: true),
                   actions: [
-                    TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
-                    FilledButton(key: Key('list-$keyName-ok'), onPressed: () => Navigator.pop(ctx, c.text), child: const Text('إضافة')),
+                    TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.t('ev_cancel'))),
+                    FilledButton(key: Key('list-$keyName-ok'), onPressed: () => Navigator.pop(ctx, c.text), child: Text(context.t('sh_add'))),
                   ],
                 ),
               );

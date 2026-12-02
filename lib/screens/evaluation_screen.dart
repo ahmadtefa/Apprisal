@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../i18n.dart';
 
 import '../data/store.dart';
 import '../design.dart';
@@ -76,9 +77,9 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
       final saved = kind == 'pdf'
           ? await saveBytes('$base.pdf', await buildEvaluationPdf(_e, widget.store.settings), allowedExtensions: ['pdf'])
           : await saveBytes('$base.xlsx', buildEvaluationXlsx(_e, widget.store.settings), allowedExtensions: ['xlsx']);
-      if (saved != null) messenger.showSnackBar(const SnackBar(content: Text('تم حفظ الملف.')));
+      if (saved != null) messenger.showSnackBar(SnackBar(content: Text(context.t('ev_saved'))));
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(content: Text('تعذر تصدير الملف. جرّب مرة ثانية.')));
+      messenger.showSnackBar(SnackBar(content: Text(context.t('ev_export_fail'))));
     }
   }
 
@@ -90,7 +91,7 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_e.employeeName, textDirection: TextDirection.rtl),
+            Text(_e.employeeName),
             Text(_e.quarterLabel, style: Theme.of(context).textTheme.bodySmall),
           ],
         ),
@@ -98,11 +99,11 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
           PopupMenuButton<String>(
             key: const Key('export-menu'),
             icon: const Icon(Icons.ios_share),
-            tooltip: 'تصدير',
+            tooltip: context.t('ev_export'),
             onSelected: _export,
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'pdf', child: Text('تصدير PDF')),
-              PopupMenuItem(value: 'xlsx', child: Text('تصدير Excel')),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'pdf', child: Text(context.t('ev_exp_pdf'))),
+              PopupMenuItem(value: 'xlsx', child: Text(context.t('ev_exp_xlsx'))),
             ],
           ),
           if (!_locked && widget.store.isManager)
@@ -111,7 +112,7 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
               child: FilledButton.icon(
                 onPressed: _signOff,
                 icon: const Icon(Icons.verified_outlined),
-                label: const Text('توقيع'),
+                label: Text(context.t('ev_sign')),
               ),
             ),
           if (_locked && widget.store.isManager)
@@ -120,7 +121,7 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
               child: FilledButton.tonalIcon(
                 onPressed: _reopen,
                 icon: const Icon(Icons.lock_open),
-                label: const Text('إعادة فتح'),
+                label: Text(context.t('ev_reopen')),
               ),
             ),
         ],
@@ -141,8 +142,8 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
 
   Widget _headerCard(BuildContext context, AppSettings settings) {
     final scheme = Theme.of(context).colorScheme;
-    final region = _e.region.isEmpty ? 'بدون منطقة' : _e.region;
-    final department = _e.department.isEmpty ? 'بدون قسم' : _e.department;
+    final region = _e.region.isEmpty ? context.t('ev_no_region') : _e.region;
+    final department = _e.department.isEmpty ? context.t('ev_no_dept') : _e.department;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -154,19 +155,19 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
                 Expanded(
                   child: Text(
                     '$region · $department',
-                    textDirection: TextDirection.rtl,
+                    
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                 ),
                 Chip(
-                  label: Text(_locked ? 'موقَّع ومقفول' : 'مسودة'),
+                  label: Text(_locked ? context.t('ev_locked') : context.t('ev_draft')),
                   backgroundColor: _locked ? scheme.primaryContainer : scheme.surfaceContainerHighest,
                 ),
               ],
             ),
             if (_locked && _e.managerSignedAt != null) ...[
               const SizedBox(height: 6),
-              Text('وقّع: ${_e.managerName} · ${fmtDate(_e.managerSignedAt)}', textDirection: TextDirection.rtl),
+              Text(fill(context.t('ev_signed_by'), {'name': _e.managerName, 'date': fmtDate(_e.managerSignedAt)})),
             ],
           ],
         ),
@@ -184,7 +185,7 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
         initiallyExpanded: true,
         title: Row(
           children: [
-            Expanded(child: Text(section.label, textDirection: TextDirection.rtl, style: Theme.of(context).textTheme.titleMedium)),
+            Expanded(child: Text(section.label,  style: Theme.of(context).textTheme.titleMedium)),
             Text('$score / ${section.max}', style: Theme.of(context).textTheme.titleSmall),
           ],
         ),
@@ -224,7 +225,7 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
               padding: const EdgeInsets.only(bottom: 6),
               child: Row(
                 children: [
-                  Expanded(child: Text(group.label, textDirection: TextDirection.rtl, style: Theme.of(context).textTheme.titleSmall)),
+                  Expanded(child: Text(group.label,  style: Theme.of(context).textTheme.titleSmall)),
                   Text('${_e.groupManager(group)} / ${group.max}', style: Theme.of(context).textTheme.labelLarge),
                   const SizedBox(width: 8),
                   Text(fmtPercent(_e.groupPercent(group)), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.primary)),
@@ -273,10 +274,10 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
         child: TextFormField(
           initialValue: _e.notes,
           readOnly: _locked,
-          textDirection: TextDirection.rtl,
+          
           minLines: 2,
           maxLines: 5,
-          decoration: const InputDecoration(labelText: 'ملاحظات المدير (اختياري)', border: InputBorder.none),
+          decoration: InputDecoration(labelText: context.t('ev_notes'), border: InputBorder.none),
           onChanged: (v) {
             _e.notes = v;
             _changed();
@@ -293,14 +294,14 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('التوقيعات', style: Theme.of(context).textTheme.titleSmall),
+            Text(context.t('ev_sigs'), style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
-            Text('المدير المباشر: ${_e.managerName} · ${fmtDate(_e.managerSignedAt)}', textDirection: TextDirection.rtl),
+            Text(fill(context.t('ev_mgr_line'), {'name': _e.managerName, 'date': fmtDate(_e.managerSignedAt)})),
             Text(
               _e.employeeSignature.isEmpty
-                  ? 'توقيع المندوب: لم يوقّع بعد'
-                  : 'المندوب: ${_e.employeeSignature} · ${fmtDate(_e.employeeSignedAt)}',
-              textDirection: TextDirection.rtl,
+                  ? context.t('ev_rep_unsigned')
+                  : fill(context.t('ev_rep_line'), {'name': _e.employeeSignature, 'date': fmtDate(_e.employeeSignedAt)}),
+              
             ),
           ],
         ),
@@ -363,28 +364,28 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('توقيع التقييم وإقفاله'),
+        title: Text(context.t('ev_sign_title')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('بعد التوقيع التقييم بيتقفل ومايتعدلش غير بإعادة فتح من الإعدادات.', textDirection: TextDirection.rtl),
+            Text(context.t('ev_sign_warn')),
             const SizedBox(height: 10),
             TextField(
               controller: manager,
-              textDirection: TextDirection.rtl,
-              decoration: const InputDecoration(labelText: 'اسم المدير المباشر'),
+              
+              decoration: InputDecoration(labelText: context.t('ev_mgr_name')),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: employee,
-              textDirection: TextDirection.rtl,
-              decoration: const InputDecoration(labelText: 'اسم المندوب (اختياري)'),
+              
+              decoration: InputDecoration(labelText: context.t('ev_rep_name')),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('توقيع')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.t('ev_cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.t('ev_sign'))),
         ],
       ),
     );
@@ -396,7 +397,7 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
       return;
     }
     setState(() {});
-    toast(context, 'اتوقّع التقييم واتقفل.');
+    toast(context, context.t('ev_signed_ok'));
   }
 
   Future<void> _reopen() async {
@@ -405,29 +406,29 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('إعادة فتح التقييم'),
+        title: Text(context.t('ev_reopen_title')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('إعادة الفتح مسجّلة باسم اللي بيفتحها. اكتب الرقم السري.', textDirection: TextDirection.rtl),
+            Text(context.t('ev_reopen_warn')),
             const SizedBox(height: 10),
             TextField(
               controller: by,
-              textDirection: TextDirection.rtl,
-              decoration: const InputDecoration(labelText: 'اسم من يعيد الفتح'),
+              
+              decoration: InputDecoration(labelText: context.t('ev_reopen_by')),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: pin,
               obscureText: true,
               textDirection: TextDirection.ltr,
-              decoration: const InputDecoration(labelText: 'الرقم السري'),
+              decoration: InputDecoration(labelText: context.t('ev_pin')),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('فتح')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.t('ev_cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.t('ev_open'))),
         ],
       ),
     );
@@ -439,7 +440,7 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
       return;
     }
     setState(() {});
-    toast(context, 'اتفتح التقييم للتعديل.');
+    toast(context, context.t('ev_reopened'));
   }
 }
 
@@ -475,7 +476,7 @@ class ScoreLineTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(line.label, textDirection: TextDirection.rtl, style: Theme.of(context).textTheme.titleSmall)),
+              Expanded(child: Text(line.label,  style: Theme.of(context).textTheme.titleSmall)),
               Text(
                 '${manager ?? 0} / ${line.max}',
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(color: scheme.primary),
@@ -484,7 +485,7 @@ class ScoreLineTile extends StatelessWidget {
           ),
           const SizedBox(height: T.s1),
           labelled(
-            'المدير',
+            context.t('ev_manager'),
             line.max <= 5
                 ? _chips(context, manager, line.max, (v) {
                     entry.manager = v;
@@ -497,7 +498,7 @@ class ScoreLineTile extends StatelessWidget {
           ),
           const SizedBox(height: T.s1),
           labelled(
-            'المندوب',
+            context.t('ev_rep'),
             line.max <= 5
                 ? _chips(context, self, line.max, (v) {
                     entry.self = v;
@@ -613,7 +614,7 @@ class PercentLineTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(line.label, textDirection: TextDirection.rtl, style: Theme.of(context).textTheme.titleSmall)),
+              Expanded(child: Text(line.label,  style: Theme.of(context).textTheme.titleSmall)),
               Text('$score / ${line.max}', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: scheme.primary)),
             ],
           ),
@@ -623,7 +624,7 @@ class PercentLineTile extends StatelessWidget {
               NumberField(
                 controller: inputCtl,
                 enabled: !locked,
-                label: 'المحقق',
+                label: context.t('ev_achieved'),
                 width: 100,
                 onChanged: (v) {
                   entry.input = parseNumber(v);
@@ -634,7 +635,7 @@ class PercentLineTile extends StatelessWidget {
               NumberField(
                 controller: targetCtl,
                 enabled: !locked,
-                label: 'المستهدف',
+                label: context.t('ev_target'),
                 width: 100,
                 onChanged: (v) {
                   entry.target = parseNumber(v);
@@ -648,7 +649,7 @@ class PercentLineTile extends StatelessWidget {
           if (line.hint.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: T.s1),
-              child: Text(line.hint, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant), textDirection: TextDirection.rtl),
+              child: Text(line.hint, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
             ),
         ],
       ),
@@ -692,7 +693,7 @@ class BandsLineTile extends StatelessWidget {
         break;
       }
     }
-    final hint = next == null ? 'الدرجة كاملة.' : '${_countText(next.atLeast - count)} كمان = ${next.score} من ${line.max}';
+    final hint = next == null ? context.t('ev_full') : fill(context.t('ev_more_eq'), {'n': _countText(context, next.atLeast - count), 's': '${next.score}', 'm': '${line.max}'});
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: T.s2),
       child: Column(
@@ -700,7 +701,7 @@ class BandsLineTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(line.label, textDirection: TextDirection.rtl, style: Theme.of(context).textTheme.titleSmall)),
+              Expanded(child: Text(line.label,  style: Theme.of(context).textTheme.titleSmall)),
               Text('$score / ${line.max}', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: scheme.primary)),
             ],
           ),
@@ -710,7 +711,7 @@ class BandsLineTile extends StatelessWidget {
               NumberField(
                 controller: inputCtl,
                 enabled: !locked,
-                label: 'العدد',
+                label: context.t('ev_count'),
                 onChanged: (v) {
                   entry.input = parseNumber(v);
                   onChanged();
@@ -718,24 +719,24 @@ class BandsLineTile extends StatelessWidget {
               ),
               const SizedBox(width: T.s3),
               Expanded(
-                child: Text(hint, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant), textDirection: TextDirection.rtl),
+                child: Text(hint, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
               ),
             ],
           ),
           if (line.hint.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: T.s1),
-              child: Text(line.hint, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant), textDirection: TextDirection.rtl),
+              child: Text(line.hint, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
             ),
         ],
       ),
     );
   }
 
-  String _countText(num n) {
+  String _countText(BuildContext context, num n) {
     final whole = n.round();
-    if (whole <= 1) return 'واحد';
-    if (whole == 2) return 'اتنين';
+    if (whole <= 1) return context.t('ev_one');
+    if (whole == 2) return context.t('ev_two');
     return '$whole';
   }
 }
@@ -759,10 +760,10 @@ class ToggleLineTile extends StatelessWidget {
               entry.flag = v;
               onChanged();
             },
-      title: Text(line.label, textDirection: TextDirection.rtl),
+      title: Text(line.label),
       subtitle: Text(
         '${entry.flag == true ? line.max : 0} / ${line.max}',
-        textDirection: TextDirection.rtl,
+        
         style: TextStyle(color: scheme.onSurfaceVariant),
       ),
       contentPadding: EdgeInsets.zero,

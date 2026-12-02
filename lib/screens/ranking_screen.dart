@@ -29,12 +29,12 @@ class RankingScreen extends StatelessWidget {
         if (list.isEmpty) {
           return EmptyState(
             icon: Icons.leaderboard_outlined,
-            title: 'مفيش تقييمات في الربع ده',
-            body: 'ابدأ تقييم مندوب من تبويب «التقييمات»، والترتيب هيتحسب لوحده.',
+            title: context.t('rk_empty_t'),
+            body: context.t('rk_empty_b'),
             action: FilledButton.icon(
               onPressed: () => DefaultTabController.of(context).animateTo(0),
               icon: const Icon(Icons.fact_check_outlined),
-              label: const Text('التقييمات'),
+              label: Text(context.t('rk_evals')),
             ),
           );
         }

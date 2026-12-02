@@ -67,9 +67,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       String two(int v) => v.toString().padLeft(2, '0');
       final name = 'apprisal_backup_${d.year}-${two(d.month)}-${two(d.day)}.json';
       final saved = await saveBytes(name, Uint8List.fromList(utf8.encode(widget.store.exportJson())), allowedExtensions: ['json']);
-      if (saved != null) messenger.showSnackBar(const SnackBar(content: Text('تم حفظ النسخة الاحتياطية.')));
+      if (saved != null) messenger.showSnackBar(SnackBar(content: Text(context.t('st_bk_ok'))));
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(content: Text('تعذر حفظ النسخة الاحتياطية.')));
+      messenger.showSnackBar(SnackBar(content: Text(context.t('st_bk_fail'))));
     }
   }
 
@@ -83,9 +83,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       setState(() {});
       messenger.showSnackBar(SnackBar(content: Text(report.summary)));
     } on FormatException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message.isEmpty ? 'الملف غير صالح.' : e.message)));
+      messenger.showSnackBar(SnackBar(content: Text(e.message.isEmpty ? context.t('st_file_bad') : e.message)));
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(content: Text('الملف غير صالح ولم يُستورد منه شيء.')));
+      messenger.showSnackBar(SnackBar(content: Text(context.t('st_file_bad2'))));
     }
   }
 
@@ -102,11 +102,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('نسخة احتياطية', style: Theme.of(context).textTheme.titleSmall),
+                Text(context.t('st_bk_title'), style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: T.s3),
                 Wrap(spacing: T.s3, runSpacing: T.s3, children: [
-                  FilledButton.icon(key: const Key('backup'), onPressed: _backup, icon: const Icon(Icons.save_alt), label: const Text('حفظ نسخة احتياطية')),
-                  OutlinedButton.icon(key: const Key('restore'), onPressed: _restore, icon: const Icon(Icons.restore), label: const Text('استرجاع من ملف')),
+                  FilledButton.icon(key: Key('backup'), onPressed: _backup, icon: Icon(Icons.save_alt), label: Text(context.t('st_bk_save'))),
+                  OutlinedButton.icon(key: Key('restore'), onPressed: _restore, icon: Icon(Icons.restore), label: Text(context.t('st_restore'))),
                 ]),
               ],
             ),
@@ -118,12 +118,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('الاسم والتوقيع', style: Theme.of(context).textTheme.titleSmall),
+                Text(context.t('st_name_sig'), style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: T.s3),
                 TextField(
                   controller: _manager,
-                  textDirection: TextDirection.rtl,
-                  decoration: const InputDecoration(labelText: 'اسم المدير المباشر'),
+                  
+                  decoration: InputDecoration(labelText: context.t('st_mgr_name')),
                 ),
               ],
             ),
@@ -151,8 +151,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               SwitchListTile(
                 value: _allowReopen,
                 onChanged: (v) => setState(() => _allowReopen = v),
-                title: const Text('السماح بإعادة فتح التقييمات'),
-                subtitle: const Text('مقفول افتراضياً. لو اتفتح، أي إعادة فتح بتطلب الرقم السري وبتتسجل باسم اللي فتحها.'),
+                title: Text(context.t('st_reopen_t')),
+                subtitle: Text(context.t('st_reopen_s')),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(T.s4, 0, T.s4, T.s4),
@@ -164,8 +164,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         obscureText: true,
                         textDirection: TextDirection.ltr,
                         decoration: InputDecoration(
-                          labelText: 'الرقم السري لإعادة الفتح',
-                          helperText: s.reopenPinHash.isEmpty ? 'مفيش رقم مسجل' : 'الرقم السري متسجل. اكتب رقم جديد لو عايز تغيّره.',
+                          labelText: context.t('st_pin_lbl'),
+                          helperText: s.reopenPinHash.isEmpty ? context.t('st_pin_none') : context.t('st_pin_set'),
                         ),
                       ),
                     ),
@@ -173,7 +173,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     FilledButton.tonal(
                       onPressed: () async {
                         if (_pin.text.trim().length < 4) {
-                          toast(context, 'الرقم السري لازم ٤ أرقام على الأقل.', error: true);
+                          toast(context, context.t('st_pin_short'), error: true);
                           return;
                         }
                         final next = widget.store.settings.copy()..reopenPinHash = pinHash(_pin.text);
@@ -181,9 +181,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         _pin.clear();
                         if (!mounted) return;
                         setState(() {});
-                        toast(context, 'اتحفظ الرقم السري.');
+                        toast(context, context.t('st_pin_saved'));
                       },
-                      child: const Text('حفظ الرقم'),
+                      child: Text(context.t('st_pin_save')),
                     ),
                   ],
                 ),
@@ -199,14 +199,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 Row(
                   children: [
-                    Text('أوزان التقييم', style: Theme.of(context).textTheme.titleSmall),
+                    Text(context.t('st_weights'), style: Theme.of(context).textTheme.titleSmall),
                     const Spacer(),
-                    Text('المجموع الكامل: ${s.template.total}', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.primary)),
+                    Text(fill(context.t('st_total'), {'n': '${s.template.total}'}), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.primary)),
                   ],
                 ),
                 const SizedBox(height: T.s1),
                 Text(
-                  'كل بند ووزنه. التغيير بيسري على التقييمات الجديدة، ومش بيرجع يعدّل تقييم اتوقّع.',
+                  context.t('st_weights_help'),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: T.s2),
@@ -217,7 +217,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: FilledButton.icon(
                     onPressed: _saveWeights,
                     icon: const Icon(Icons.save_outlined),
-                    label: const Text('حفظ الأوزان'),
+                    label: Text(context.t('st_weights_save')),
                   ),
                 ),
               ],
@@ -230,10 +230,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('تقديرات النسبة', style: Theme.of(context).textTheme.titleSmall),
+                Text(context.t('st_bands'), style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: T.s1),
                 Text(
-                  'من أي نسبة يبدأ كل تقدير. النسبة من مجموع البنود في التقييم.',
+                  context.t('st_bands_help'),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: T.s2),
@@ -256,9 +256,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onPressed: () async {
                       await widget.store.saveSettings(s);
                       if (!mounted) return;
-                      toast(context, 'اتحفظت الإعدادات.');
+                      toast(context, context.t('st_saved'));
                     },
-                    child: const Text('حفظ التقديرات'),
+                    child: Text(context.t('st_bands_save')),
                   ),
                 ),
               ],
@@ -271,10 +271,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('آخر الأحداث', style: Theme.of(context).textTheme.titleSmall),
+                Text(context.t('st_events'), style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: T.s2),
                 if (widget.store.data.audit.isEmpty)
-                  Text('مفيش أحداث مسجلة لسه.', style: Theme.of(context).textTheme.bodySmall)
+                  Text(context.t('st_no_events'), style: Theme.of(context).textTheme.bodySmall)
                 else
                   for (final a in widget.store.data.audit.reversed.take(12))
                     Padding(
@@ -321,7 +321,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Expanded(
                       child: TextField(
                         controller: _labels[line.key],
-                        textDirection: TextDirection.rtl,
+                        
                         decoration: const InputDecoration(isDense: true, border: InputBorder.none),
                       ),
                     ),
@@ -359,6 +359,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await widget.store.saveSettings(next);
     if (!mounted) return;
     setState(() {});
-    toast(context, 'اتحفظت الأوزان.');
+    toast(context, context.t('st_w_saved'));
   }
 }
