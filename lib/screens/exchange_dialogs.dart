@@ -4,6 +4,7 @@ import '../data/sheets_ops.dart';
 import '../data/store.dart';
 import '../design.dart';
 import '../exchange/exchange.dart';
+import '../exchange/legacy_import.dart';
 import '../export/files.dart';
 import '../models/employee.dart';
 
@@ -121,4 +122,15 @@ class _PreviewDialogState extends State<_PreviewDialog> {
       ],
     );
   }
+}
+
+/// The manager picks one of the rep's own Excel sheets (Funnel, Report & plan, Coverage list).
+Future<void> uploadLegacyFile(BuildContext context, Store store, Employee rep) async {
+  final bytes = await pickBytes(allowedExtensions: ['xlsx']);
+  if (bytes == null || !context.mounted) return;
+  final preview = previewLegacyWorkbook(store, bytes, rep, fileName: 'sheets.xlsx');
+  await showDialog<void>(
+    context: context,
+    builder: (ctx) => _PreviewDialog(store: store, preview: preview),
+  );
 }

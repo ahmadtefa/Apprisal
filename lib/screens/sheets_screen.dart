@@ -78,11 +78,13 @@ class _SheetsScreenState extends State<SheetsScreen> {
                         if (v == 'send') sendExchangeFile(context, store, rep);
                         if (v == 'backup') sendExchangeFile(context, store, rep, backup: true);
                         if (v == 'upload') uploadExchangeFile(context, store);
+                        if (v == 'legacy') uploadLegacyFile(context, store, rep);
                       },
                       itemBuilder: (_) => const [
                         PopupMenuItem(value: 'send', child: Text('تصدير ملف للمدير (xlsx)')),
                         PopupMenuItem(value: 'backup', child: Text('نسخة احتياطية كاملة (xlsx)')),
                         PopupMenuItem(value: 'upload', child: Text('رفع ملف مندوب')),
+                        PopupMenuItem(value: 'legacy', child: Text('استيراد شيتات Excel الأصلية لهذا المندوب')),
                       ],
                     ),
                     const SizedBox(width: T.s3),
