@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../i18n.dart';
 
 import '../data/store.dart';
 import '../design.dart';
@@ -35,18 +36,18 @@ class EvaluationsScreen extends StatelessWidget {
               year: year,
               quarter: quarter,
               onChanged: onPeriodChanged,
-              summary: '${reps.length} مندوب · $done موقَّع في ${kQuarters[quarter - 1]}',
+              summary: fill(context.t('evals.summary'), {'n': '${reps.length}', 'd': '$done', 'q': quarterName(context, quarter)}),
             ),
             Expanded(
               child: reps.isEmpty
                   ? EmptyState(
                       icon: Icons.groups_outlined,
-                      title: 'ابدأ بإضافة المندوبين',
-                      body: 'التقييم بيتعمل لمندوب من قائمة المندوبين. ضيف أول مندوب من تبويب «المندوبون»، وبعدها ارجع هنا وابدأ تقييم الربع.',
+                      title: context.t('evals.startTitle'),
+                      body: context.t('evals.startBody'),
                       action: FilledButton.icon(
                         onPressed: () => DefaultTabController.of(context).animateTo(1),
                         icon: const Icon(Icons.person_add_alt_1),
-                        label: const Text('المندوبون'),
+                        label: Text(context.t('evals.reps')),
                       ),
                     )
                   : ListView.builder(
@@ -85,13 +86,13 @@ class _PeriodBar extends StatelessWidget {
           Row(
             children: [
               IconButton(
-                tooltip: 'السنة السابقة',
+                tooltip: context.t('evals.prevYear'),
                 onPressed: () => onChanged(year - 1, quarter),
                 icon: const Icon(Icons.chevron_right),
               ),
               Text('$year', style: Theme.of(context).textTheme.titleMedium),
               IconButton(
-                tooltip: 'السنة التالية',
+                tooltip: context.t('evals.nextYear'),
                 onPressed: () => onChanged(year + 1, quarter),
                 icon: const Icon(Icons.chevron_left),
               ),
@@ -151,7 +152,7 @@ class _RepCard extends StatelessWidget {
                 radius: 22,
                 backgroundColor: scheme.primaryContainer,
                 child: Text(
-                  employee.name.isEmpty ? '؟' : employee.name.characters.first,
+                  employee.name.isEmpty ? '?' : employee.name.characters.first,
                   style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700),
                 ),
               ),
@@ -166,7 +167,7 @@ class _RepCard extends StatelessWidget {
                       [
                         if (employee.region.isNotEmpty) employee.region,
                         if (employee.department.isNotEmpty) employee.department,
-                        if (current == null && last != null) 'آخر تقييم ${last.quarterLabel}',
+                        if (current == null && last != null) fill(context.t('evals.last'), {'q': quarterLabelOf(context, last.quarter, last.year)}),
                       ].join(' · '),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                     ),
@@ -185,7 +186,7 @@ class _RepCard extends StatelessWidget {
                     Text('—', style: Theme.of(context).textTheme.labelLarge),
                   const SizedBox(height: 4),
                   Text(
-                    current == null ? 'لم يبدأ' : (signed ? 'موقَّع' : 'مسودة'),
+                    current == null ? context.t('evals.notStarted') : (signed ? context.t('common.signed') : context.t('common.draft')),
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           color: signed ? scheme.primary : scheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'i18n.dart';
+
 /// One short message, the same shape everywhere.
 void toast(BuildContext context, String message, {bool error = false}) {
   final scheme = Theme.of(context).colorScheme;
@@ -14,18 +16,18 @@ void toast(BuildContext context, String message, {bool error = false}) {
     ));
 }
 
-Future<bool> confirm(BuildContext context, {required String title, required String body, String ok = 'تأكيد', bool danger = false}) async {
+Future<bool> confirm(BuildContext context, {required String title, required String body, String? ok, bool danger = false}) async {
   final res = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text(title, textDirection: TextDirection.rtl),
-      content: Text(body, textDirection: TextDirection.rtl),
+      title: Text(title),
+      content: Text(body),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.t('common.cancel'))),
         FilledButton(
           style: danger ? FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error) : null,
           onPressed: () => Navigator.pop(ctx, true),
-          child: Text(ok),
+          child: Text(ok ?? context.t('common.confirm')),
         ),
       ],
     ),
@@ -119,4 +121,25 @@ String fmtDay(DateTime at) {
   return '${at.year}-${two(at.month)}-${two(at.day)}';
 }
 
-const List<String> kQuarters = ['الربع الأول', 'الربع الثاني', 'الربع الثالث', 'الربع الرابع'];
+/// The name of quarter [q] (1 to 4) in the screen language.
+String quarterName(BuildContext context, int q) => context.t('quarter.$q');
+
+/// "Q2 / 2026" or "الربع 2 / 2026" in the screen language.
+String quarterLabelOf(BuildContext context, int q, int y) => fill(context.t('quarter.label'), {'q': '$q', 'y': '$y'});
+
+/// The display name of a rating band. The four standard bands are translated;
+/// a band the manager renamed shows exactly as written.
+String bandName(BuildContext context, String label) {
+  switch (label) {
+    case 'ممتاز':
+      return context.t('band.excellent');
+    case 'جيد':
+      return context.t('band.good');
+    case 'متوسط':
+      return context.t('band.fair');
+    case 'ضعيف':
+      return context.t('band.weak');
+    default:
+      return label;
+  }
+}

@@ -47,7 +47,7 @@ class RankingScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(T.s4, 0, T.s4, T.s2),
               child: Row(
                 children: [
-                  Expanded(child: Text('ترتيب ${kQuarters[quarter - 1]} $year', style: Theme.of(context).textTheme.titleMedium)),
+                  Expanded(child: Text(fill(context.t('rank.heading'), {'q': quarterName(context, quarter), 'y': '$year'}), style: Theme.of(context).textTheme.titleMedium)),
                   if (store.isManager) TextButton.icon(
                     key: const Key('ranking-export-pdf'),
                     onPressed: () => _export(context, list, 'pdf'),

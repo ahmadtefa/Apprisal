@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../i18n.dart';
 
 import '../data/store.dart';
 import '../design.dart';
@@ -17,7 +18,7 @@ class HistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('سجل ${employee.name}')),
+      appBar: AppBar(title: Text(fill(context.t('history.title'), {'name': employee.name}))),
       body: ListenableBuilder(
         listenable: store,
         builder: (context, _) {
@@ -25,8 +26,8 @@ class HistoryScreen extends StatelessWidget {
           if (list.isEmpty) {
             return const EmptyState(
               icon: Icons.history,
-              title: 'مفيش تقييمات سابقة',
-              body: 'أول تقييم للمندوب هيظهر هنا، ومعه تطور الدرجة بين الأرباع.',
+              title: context.t('hist.empty'),
+              body: context.t('hist.emptyBody'),
             );
           }
           final ascending = list.reversed.toList();
@@ -39,7 +40,7 @@ class HistoryScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('تطور النسبة بين الأرباع', style: Theme.of(context).textTheme.titleSmall),
+                      Text(context.t('hist.trend'), style: Theme.of(context).textTheme.titleSmall),
                       const SizedBox(height: T.s3),
                       SizedBox(
                         height: 130,
@@ -81,8 +82,8 @@ class HistoryScreen extends StatelessWidget {
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => EvaluationScreen(store: store, evaluation: e)),
                     ),
-                    title: Text(e.quarterLabel),
-                    subtitle: Text(e.isSigned ? 'موقَّع' : 'مسودة'),
+                    title: Text(quarterLabelOf(context, e.quarter, e.year)),
+                    subtitle: Text(e.isSigned ? context.t('common.signed') : context.t('common.draft')),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [

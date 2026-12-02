@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../design.dart';
+import '../i18n.dart';
 import '../models/evaluation.dart';
 import '../models/settings.dart';
 import '../ui.dart';
@@ -13,16 +14,16 @@ class EvaluationSummary extends StatelessWidget {
   final Evaluation evaluation;
   final AppSettings settings;
 
-  String get _verdict {
+  String _verdict(BuildContext context) {
     switch (evaluation.rating(settings.ratings)) {
       case 'ممتاز':
-        return 'أداء يستاهل التقدير، والأرقام واضحة في كل بند.';
+        return context.t('verdict.excellent');
       case 'جيد':
-        return 'أداء كويس فوق المتوسط، وفيه بنود تحتاج شغل بسيط.';
+        return context.t('verdict.good');
       case 'متوسط':
-        return 'أداء متوسط، ومحتاج خطة واضحة للربع الجاي.';
+        return context.t('verdict.fair');
       default:
-        return 'النتيجة أقل من المطلوب، ولازم مراجعة مع المندوب قبل الربع الجاي.';
+        return context.t('verdict.weak');
     }
   }
 
@@ -38,7 +39,7 @@ class EvaluationSummary extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text('الملخص', style: Theme.of(context).textTheme.titleSmall),
+                Text(context.t('summary.title'), style: Theme.of(context).textTheme.titleSmall),
                 const Spacer(),
                 RatingBadge(label: rating),
               ],
@@ -93,7 +94,7 @@ class EvaluationSummary extends StatelessWidget {
               const SizedBox(height: T.s2),
             ],
             const SizedBox(height: T.s1),
-            Text(_verdict, style: Theme.of(context).textTheme.bodyMedium),
+            Text(_verdict(context), style: Theme.of(context).textTheme.bodyMedium),
             const Divider(height: T.s5),
             Row(
               children: [
@@ -101,7 +102,7 @@ class EvaluationSummary extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('توقيع المدير المباشر', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+                      Text(context.t('summary.managerSign'), style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
                       const SizedBox(height: T.s2),
                       Container(height: 1, color: scheme.outlineVariant),
                       const SizedBox(height: T.s1),
@@ -121,7 +122,7 @@ class EvaluationSummary extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('توقيع المندوب', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+                      Text(context.t('summary.repSign'), style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
                       const SizedBox(height: T.s2),
                       Container(height: 1, color: scheme.outlineVariant),
                       const SizedBox(height: T.s1),

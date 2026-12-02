@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'ui.dart';
+
 /// The design system: one accent, a neutral grey scale, semantic colours for the
 /// rating bands, and a spacing scale every screen uses. Nothing here is a
 /// default Material colour.
@@ -269,7 +271,7 @@ class RatingBadge extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: dense ? T.s2 : T.s3, vertical: dense ? 2 : T.s1),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
       child: Text(
-        label.isEmpty ? '—' : label,
+        label.isEmpty ? '—' : bandName(context, label),
         style: TextStyle(fontFamily: 'IBMPlexSansArabic', fontSize: dense ? 11 : 13, fontWeight: FontWeight.w600, color: fg),
       ),
     );
