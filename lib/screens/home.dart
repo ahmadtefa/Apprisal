@@ -5,6 +5,7 @@ import '../design.dart';
 import '../i18n.dart';
 import 'alerts_screen.dart';
 import 'employees_screen.dart';
+import 'lang_button.dart';
 import 'evaluations_screen.dart';
 import 'ranking_screen.dart';
 import 'sheets_screen.dart';
@@ -55,6 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
         appBar: AppBar(
           titleSpacing: T.s4,
           actions: [
+            LangButton(store: widget.store),
             if (widget.store.gateRequired)
               IconButton(
                 key: const Key('logout'),

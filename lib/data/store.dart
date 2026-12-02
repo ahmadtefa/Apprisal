@@ -307,6 +307,16 @@ class Store extends ChangeNotifier {
     return null;
   }
 
+  /// The screen language. A device preference, so anyone may change it, even before signing in.
+  String get lang => data.settings.lang;
+
+  Future<void> setLanguage(String lang) async {
+    final next = lang == 'en' ? 'en' : 'ar';
+    if (data.settings.lang == next) return;
+    data.settings.lang = next;
+    await _persist();
+  }
+
   String exportJson() => const JsonEncoder.withIndent('  ').convert(data.toJson(forExport: true));
 
   Future<MergeReport> importJson(String text) async {

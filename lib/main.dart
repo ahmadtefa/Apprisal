@@ -5,6 +5,7 @@ import 'data/local_repository.dart';
 import 'data/repository.dart';
 import 'data/store.dart';
 import 'design.dart';
+import 'i18n.dart';
 import 'screens/home.dart';
 import 'screens/login_screen.dart';
 
@@ -24,24 +25,42 @@ class ApprisalApp extends StatefulWidget {
 
 class _ApprisalAppState extends State<ApprisalApp> {
   late final Store _store = Store(widget.repository);
-  late final Future<void> _ready = _store.load();
+  late final Future<void> _ready = _store.load().then((_) {
+    _loaded = true;
+    if (mounted) setState(() {});
+  });
+  bool _loaded = false;
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _store,
+      builder: (context, _) => _app(),
+    );
+  }
+
+  Widget _app() {
+    final lang = _loaded && _store.lang == 'en' ? Lang.en : Lang.ar;
     return MaterialApp(
       title: 'Apprisal',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
-      locale: const Locale('ar'),
-      supportedLocales: const [Locale('ar')],
+      locale: Locale(lang.name),
+      supportedLocales: const [Locale('ar'), Locale('en')],
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      builder: (context, child) => Directionality(textDirection: TextDirection.rtl, child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => AppLocale(
+        lang: lang,
+        child: Directionality(
+          textDirection: lang == Lang.ar ? TextDirection.rtl : TextDirection.ltr,
+          child: child ?? const SizedBox.shrink(),
+        ),
+      ),
       home: FutureBuilder<void>(
         future: _ready,
         builder: (context, snap) {
@@ -52,8 +71,8 @@ class _ApprisalAppState extends State<ApprisalApp> {
             return Scaffold(
               body: EmptyState(
                 icon: Icons.error_outline,
-                title: 'مش قادر أفتح ملف البيانات',
-                body: '${snap.error}\nجرّب تقفل التطبيق وتفتحه تاني.',
+                title: 'مش قادر أفتح ملف البيانات / Cannot open the data file',
+                body: '${snap.error}\nجرّب تقفل التطبيق وتفتحه تاني. / Close the app and open it again.',
               ),
             );
           }

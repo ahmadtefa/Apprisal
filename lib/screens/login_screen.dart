@@ -5,6 +5,7 @@ import '../data/store.dart';
 import '../design.dart';
 import '../i18n.dart';
 import '../security/pin.dart';
+import 'lang_button.dart';
 
 /// The door: shown once a manager PIN or a rep PIN exists. A rep picks her name,
 /// the manager just enters the PIN. A wrong try never says which part was wrong.
@@ -64,6 +65,7 @@ class _LoginScreenState extends State<LoginScreen> {
             shrinkWrap: true,
             padding: const EdgeInsets.all(T.s5),
             children: [
+              Align(alignment: AlignmentDirectional.centerEnd, child: LangButton(store: widget.store)),
               Text(context.t('login.title'), style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: T.s4),
               SegmentedButton<bool>(

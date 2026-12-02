@@ -25,6 +25,7 @@ class AppSettings {
     this.reopenPinHash = '',
     this.managerName = '',
     this.alertRules = const AlertRules(),
+    this.lang = 'ar',
     PinSlot? managerPin,
   }) : managerPin = managerPin ?? PinSlot();
 
@@ -39,6 +40,9 @@ class AppSettings {
   String managerName;
   AlertRules alertRules;
 
+  /// The screen language, 'ar' or 'en'. Kept with the data so it survives a restart.
+  String lang;
+
   /// The manager's PIN. Never written to an export file.
   PinSlot managerPin;
 
@@ -49,6 +53,7 @@ class AppSettings {
         reopenPinHash: reopenPinHash,
         managerName: managerName,
         alertRules: alertRules,
+        lang: lang,
         managerPin: managerPin,
       );
 
@@ -59,6 +64,7 @@ class AppSettings {
         'reopenPinHash': reopenPinHash,
         'managerName': managerName,
         'alertRules': alertRules.toJson(),
+        'lang': lang,
         if (withPin) 'managerPin': managerPin.toJson(),
       };
 
@@ -73,6 +79,7 @@ class AppSettings {
         reopenPinHash: '${j['reopenPinHash'] ?? ''}',
         managerName: '${j['managerName'] ?? ''}',
         managerPin: PinSlot.fromJson(j['managerPin']),
+        lang: j['lang'] == 'en' ? 'en' : 'ar',
         alertRules: AlertRules.fromJson(j['alertRules'] is Map ? (j['alertRules'] as Map).cast<String, dynamic>() : null),
       );
 
