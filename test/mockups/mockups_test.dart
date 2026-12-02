@@ -7,6 +7,7 @@ import 'package:apprisal/data/memory_repository.dart';
 import 'package:apprisal/data/repository.dart';
 import 'package:apprisal/data/store.dart';
 import 'package:apprisal/design.dart';
+import 'package:apprisal/i18n.dart';
 import 'package:apprisal/models/employee.dart';
 import 'package:apprisal/models/evaluation.dart';
 import 'package:apprisal/models/settings.dart';
@@ -189,5 +190,31 @@ void main() {
     await tester.pumpWidget(wrap(HomeScreen(store: store, initialYear: 2026, initialQuarter: 4), dark: true));
     await tester.pumpAndSettle();
     await expectLater(find.byType(HomeScreen), matchesGoldenFile('goldens/home-dark-360.png'));
+  });
+
+  Widget wrapEn(Widget child) => MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        home: AppLocale(lang: Lang.en, child: Directionality(textDirection: TextDirection.ltr, child: child)),
+        builder: (context, widget) => AppLocale(lang: Lang.en, child: Directionality(textDirection: TextDirection.ltr, child: widget ?? const SizedBox.shrink())),
+      );
+
+  testWidgets('English home at 1280', (tester) async {
+    await setSize(tester, const Size(1280, 900));
+    final store = await pumpStore();
+    await store.setLanguage('en');
+    await tester.pumpWidget(wrapEn(HomeScreen(store: store, initialYear: 2026, initialQuarter: 4)));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(HomeScreen), matchesGoldenFile('goldens/en-home-1280.png'));
+  });
+
+  testWidgets('English evaluation at 1280', (tester) async {
+    await setSize(tester, const Size(1280, 1400));
+    final store = await pumpStore();
+    await store.setLanguage('en');
+    final e = store.data.evaluations.firstWhere((x) => x.employeeId == 'p1' && x.quarter == 4);
+    await tester.pumpWidget(wrapEn(EvaluationScreen(store: store, evaluation: e)));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(EvaluationScreen), matchesGoldenFile('goldens/en-evaluation-1280.png'));
   });
 }

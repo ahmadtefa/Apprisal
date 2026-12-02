@@ -78,4 +78,14 @@ const Map<String, String> templateEn = {
 
 /// The text to show for a template label or hint: the English name when the
 /// language is English and the text is one of the built-in ones.
-String tpl(BuildContext context, String text) => context.lang == Lang.en ? (templateEn[text] ?? text) : text;
+String tpl(BuildContext context, String text) {
+  if (context.lang == Lang.en) return templateEn[text] ?? text;
+  // Western digits everywhere, as decided: the stored hints use Arabic-Indic ones.
+  const indic = '٠١٢٣٤٥٦٧٨٩';
+  final b = StringBuffer();
+  for (final ch in text.split('')) {
+    final i = indic.indexOf(ch);
+    b.write(i < 0 ? ch : '$i');
+  }
+  return b.toString();
+}
