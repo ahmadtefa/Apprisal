@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../data/store.dart';
 import '../i18n.dart';
 import '../security/pin.dart';
-import '../ui.dart';
+import '../ui.dart' hide normalizeDigits;
 
 /// Asks for a new PIN twice and saves it for [repId], or for the manager when
 /// [repId] is null. The PIN is only typed here, never shown back.
