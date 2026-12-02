@@ -46,6 +46,25 @@ jobs:
           flutter create --platforms=android --org com.apprisal --project-name apprisal /tmp/scaffold
           cp -r /tmp/scaffold/android ./android
           sed -i 's/android:label="apprisal"/android:label="Apprisal"/' android/app/src/main/AndroidManifest.xml
+          # Some plugins ship compiled against an older SDK than their own dependencies need.
+          if [ -f android/build.gradle.kts ]; then
+            cat >> android/build.gradle.kts <<'KTS'
+
+subprojects {
+    val raiseSdk = { extensions.findByName("android")?.withGroovyBuilder { "compileSdkVersion"(36) } }
+    if (state.executed) raiseSdk() else afterEvaluate { raiseSdk() }
+}
+KTS
+          else
+            cat >> android/build.gradle <<'GRV'
+
+subprojects {
+    afterEvaluate { p ->
+        if (p.extensions.findByName("android") != null) { p.android.compileSdkVersion 36 }
+    }
+}
+GRV
+          fi
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
