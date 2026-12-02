@@ -50,12 +50,16 @@ String lineDetail(ScoreLine line, LineEntry? entry) {
 
 /// The evaluation as an A4 page set: the paper form's layout, both signatures.
 Future<Uint8List> buildEvaluationPdf(Evaluation e, AppSettings settings, {DateTime? printedAt}) async {
-  final regular = pw.Font.ttf(await rootBundle.load('assets/fonts/NotoNaskhArabic-Regular.ttf'));
-  final bold = pw.Font.ttf(await rootBundle.load('assets/fonts/NotoNaskhArabic-Bold.ttf'));
+  // IBM Plex Sans Arabic carries the Latin letters, digits and signs (%, /, -) the
+  // form uses; Noto Naskh is the fallback for anything Plex lacks.
+  final regular = pw.Font.ttf(await rootBundle.load('assets/fonts/IBMPlexSansArabic-Regular.ttf'));
+  final bold = pw.Font.ttf(await rootBundle.load('assets/fonts/IBMPlexSansArabic-Bold.ttf'));
+  final fbRegular = pw.Font.ttf(await rootBundle.load('assets/fonts/NotoNaskhArabic-Regular.ttf'));
+  final fbBold = pw.Font.ttf(await rootBundle.load('assets/fonts/NotoNaskhArabic-Bold.ttf'));
   final doc = pw.Document(
     title: 'تقييم ${e.employeeName} ${e.quarterLabel}',
     author: 'Apprisal',
-    theme: pw.ThemeData.withFont(base: regular, bold: bold),
+    theme: pw.ThemeData.withFont(base: regular, bold: bold, fontFallback: [fbRegular, fbBold]),
   );
 
   const line = PdfColor.fromInt(0xFFCBD2D9);
