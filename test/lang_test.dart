@@ -1,4 +1,4 @@
-import 'package:apprisal/data/repository.dart';
+import 'package:apprisal/data/memory_repository.dart';
 import 'package:apprisal/data/store.dart';
 import 'package:apprisal/models/settings.dart';
 import 'package:flutter_test/flutter_test.dart';
