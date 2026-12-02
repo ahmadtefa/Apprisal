@@ -42,6 +42,17 @@ class S {
   }
 
   static const Map<String, String> ar = {
+    'ranking.pdfTitle': 'ترتيب المندوبين',
+    'ranking.col.rank': 'الترتيب',
+    'ranking.col.rep': 'المندوب',
+    'ranking.col.score': 'الدرجة',
+    'ranking.col.percent': 'النسبة',
+    'ranking.col.rating': 'التقدير',
+    'ranking.printed': 'تاريخ الطباعة',
+    'ranking.exportPdf': 'تصدير PDF',
+    'ranking.exportXlsx': 'تصدير Excel',
+    'ranking.saved': 'تم حفظ الملف.',
+    'ranking.exportFailed': 'تعذر تصدير الملف. جرّب مرة ثانية.',
     'tab.alerts': 'التنبيهات',
     'alerts.title': 'التنبيهات',
     'alerts.none': 'مفيش تنبيهات دلوقتي',
@@ -247,6 +258,17 @@ class S {
   };
 
   static const Map<String, String> en = {
+    'ranking.pdfTitle': 'Rep ranking',
+    'ranking.col.rank': 'Rank',
+    'ranking.col.rep': 'Rep',
+    'ranking.col.score': 'Score',
+    'ranking.col.percent': 'Percent',
+    'ranking.col.rating': 'Rating',
+    'ranking.printed': 'Printed',
+    'ranking.exportPdf': 'Export PDF',
+    'ranking.exportXlsx': 'Export Excel',
+    'ranking.saved': 'File saved.',
+    'ranking.exportFailed': 'Could not export the file. Try again.',
     'tab.alerts': 'Alerts',
     'alerts.title': 'Alerts',
     'alerts.none': 'No alerts right now',

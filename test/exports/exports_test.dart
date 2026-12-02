@@ -12,7 +12,9 @@ import 'package:apprisal/models/sheets.dart';
 import 'package:apprisal/models/evaluation.dart';
 import 'package:apprisal/models/settings.dart';
 import 'package:apprisal/models/template.dart';
+import 'package:apprisal/i18n.dart';
 import 'package:apprisal/pdf/evaluation_pdf.dart';
+import 'package:apprisal/pdf/ranking_pdf.dart';
 import 'package:flutter_test/flutter_test.dart' hide Evaluation;
 
 Evaluation sample(String name, int quarter, double f, {bool signed = true}) {
@@ -68,6 +70,15 @@ void main() {
     File('${dir.path}/evaluation.pdf').writeAsBytesSync(bytes);
     final draft = await buildEvaluationPdf(sample('هشام فتحي', 4, 0.55, signed: false), AppSettings.defaults(), printedAt: DateTime(2026, 12, 2));
     File('${dir.path}/evaluation-draft.pdf').writeAsBytesSync(draft);
+  });
+
+  test('the ranking PDF is produced in Arabic and in English, with an unrated rep', () async {
+    final list = [sample('محمد سعيد', 4, 0.86), sample('سامي عبد الله', 4, 0.7)];
+    for (final lang in Lang.values) {
+      final bytes = await buildRankingPdf(list, AppSettings.defaults(), year: 2026, quarter: 4, unrated: const ['هشام فتحي'], lang: lang, printedAt: DateTime(2026, 12, 2));
+      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+      File('${dir.path}/ranking-${lang.name}.pdf').writeAsBytesSync(bytes);
+    }
   });
 
   test('the evaluation and ranking Excel files are produced', () {

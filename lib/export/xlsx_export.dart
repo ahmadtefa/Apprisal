@@ -56,7 +56,7 @@ Uint8List buildEvaluationXlsx(Evaluation e, AppSettings settings) {
 }
 
 /// Every rep's evaluation for one quarter, ranked by percentage, with live formulas.
-Uint8List buildRankingXlsx(List<Evaluation> evaluations, AppSettings settings) {
+Uint8List buildRankingXlsx(List<Evaluation> evaluations, AppSettings settings, {List<String> unrated = const []}) {
   final s = XSheet('ترتيب الربع', widths: [10, 26, 16, 16, 12, 12, 12]);
   const heads = ['الترتيب', 'المندوب', 'مجموع الدرجات', 'مجموع الأوزان', 'النسبة', 'التقدير', 'الحالة'];
   for (var i = 0; i < heads.length; i++) {
@@ -76,6 +76,12 @@ Uint8List buildRankingXlsx(List<Evaluation> evaluations, AppSettings settings) {
     s.put(4, i + 1, XCell.formula('IFERROR(C$row/D$row,0)', pcts[i], style: 3));
     s.put(5, i + 1, XCell.formula(_ratingFormula('E$row'), _ratingOf(pcts[i]), style: 0));
     s.put(6, i + 1, XCell.text(e.isSigned ? 'موقَّع' : 'مسودة'));
+  }
+  for (var k = 0; k < unrated.length; k++) {
+    final r = n + 1 + k;
+    s.put(0, r, const XCell.text('-'));
+    s.put(1, r, XCell.text(unrated[k]));
+    s.put(5, r, const XCell.text('غير مقيّم'));
   }
   return buildXlsx([s]);
 }

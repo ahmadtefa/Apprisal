@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 
+
 import '../alerts/alerts.dart';
 import '../data/store.dart';
 import '../design.dart';
+import '../export/files.dart';
+import '../export/xlsx_export.dart';
+import '../i18n.dart';
+import '../pdf/ranking_pdf.dart';
 import '../models/evaluation.dart';
 import '../ui.dart';
 import 'evaluation_screen.dart';
@@ -40,13 +45,60 @@ class RankingScreen extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(T.s4, 0, T.s4, T.s2),
-              child: Text('ترتيب ${kQuarters[quarter - 1]} $year', style: Theme.of(context).textTheme.titleMedium),
+              child: Row(
+                children: [
+                  Expanded(child: Text('ترتيب ${kQuarters[quarter - 1]} $year', style: Theme.of(context).textTheme.titleMedium)),
+                  TextButton.icon(
+                    key: const Key('ranking-export-pdf'),
+                    onPressed: () => _export(context, list, 'pdf'),
+                    icon: const Icon(Icons.picture_as_pdf_outlined),
+                    label: Text(context.t('ranking.exportPdf')),
+                  ),
+                  TextButton.icon(
+                    key: const Key('ranking-export-xlsx'),
+                    onPressed: () => _export(context, list, 'xlsx'),
+                    icon: const Icon(Icons.table_chart_outlined),
+                    label: Text(context.t('ranking.exportXlsx')),
+                  ),
+                ],
+              ),
             ),
             for (var i = 0; i < list.length; i++) _row(context, list[i], ranks[i], best),
+            for (final name in _unrated(list))
+              Card(
+                child: ListTile(
+                  leading: const CircleAvatar(child: Text('-')),
+                  title: Text(name),
+                  trailing: Text(context.t('ranking.unrated')),
+                ),
+              ),
           ],
         );
       },
     );
+  }
+
+  /// Active reps with no evaluation in this quarter.
+  List<String> _unrated(List<Evaluation> list) {
+    final rated = {for (final e in list) e.employeeId};
+    return [for (final e in store.employees) if (e.active && !rated.contains(e.id)) e.name];
+  }
+
+  Future<void> _export(BuildContext context, List<Evaluation> list, String kind) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final lang = context.lang;
+    final ok = context.t('ranking.saved');
+    final failed = context.t('ranking.exportFailed');
+    try {
+      final base = 'ranking_${year}_Q$quarter';
+      final unrated = _unrated(list);
+      final saved = kind == 'pdf'
+          ? await saveBytes('$base.pdf', await buildRankingPdf(list, store.settings, year: year, quarter: quarter, unrated: unrated, lang: lang), allowedExtensions: ['pdf'])
+          : await saveBytes('$base.xlsx', buildRankingXlsx(list, store.settings, unrated: unrated), allowedExtensions: ['xlsx']);
+      if (saved != null) messenger.showSnackBar(SnackBar(content: Text(ok)));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    }
   }
 
   Widget _row(BuildContext context, Evaluation e, int position, int best) {
