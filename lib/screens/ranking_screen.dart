@@ -1,0 +1,109 @@
+import 'package:flutter/material.dart';
+
+import '../data/store.dart';
+import '../design.dart';
+import '../models/evaluation.dart';
+import '../ui.dart';
+import 'evaluation_screen.dart';
+
+/// Every rep of the quarter, best manager score first.
+class RankingScreen extends StatelessWidget {
+  const RankingScreen({super.key, required this.store, required this.year, required this.quarter});
+
+  final Store store;
+  final int year;
+  final int quarter;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        final list = store.data.evaluationsForQuarter(year, quarter);
+        if (list.isEmpty) {
+          return EmptyState(
+            icon: Icons.leaderboard_outlined,
+            title: 'مفيش تقييمات في الربع ده',
+            body: 'ابدأ تقييم مندوب من تبويب «التقييمات»، والترتيب هيتحسب لوحده.',
+            action: FilledButton.icon(
+              onPressed: () => DefaultTabController.of(context).animateTo(0),
+              icon: const Icon(Icons.fact_check_outlined),
+              label: const Text('التقييمات'),
+            ),
+          );
+        }
+        final best = list.first.managerTotal == 0 ? 1 : list.first.managerTotal;
+        return ListView(
+          padding: const EdgeInsets.only(top: T.s3, bottom: T.s6),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(T.s4, 0, T.s4, T.s2),
+              child: Text('ترتيب ${kQuarters[quarter - 1]} $year', style: Theme.of(context).textTheme.titleMedium),
+            ),
+            for (var i = 0; i < list.length; i++) _row(context, list[i], i + 1, best),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _row(BuildContext context, Evaluation e, int position, int best) {
+    final scheme = Theme.of(context).colorScheme;
+    final rating = e.rating(store.settings.ratings);
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(T.rMd),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => EvaluationScreen(store: store, evaluation: e)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(T.s3),
+          child: Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: position == 1 ? scheme.primary : scheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(T.rSm),
+                ),
+                child: Text(
+                  '$position',
+                  style: TextStyle(fontWeight: FontWeight.w700, color: position == 1 ? scheme.onPrimary : scheme.onSurfaceVariant),
+                ),
+              ),
+              const SizedBox(width: T.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(e.employeeName, style: Theme.of(context).textTheme.titleSmall),
+                    const SizedBox(height: 4),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: LinearProgressIndicator(
+                        value: (e.managerTotal / best).clamp(0.0, 1.0),
+                        minHeight: 6,
+                        backgroundColor: scheme.outlineVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: T.s3),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text('${e.managerTotal}', style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: 4),
+                  RatingBadge(label: rating, dense: true),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,3 @@
+tags:
+  mockups:
+    description: Renders the mockup images; run with --update-goldens.
